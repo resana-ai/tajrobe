@@ -1,0 +1,11 @@
+.git
+.github
+.venv
+.pytest_cache
+.ruff_cache
+.coverage
+**/node_modules
+**/.next
+**/.turbo
+**/*.pyc
+**/__pycache__
