@@ -1,0 +1,50 @@
+[project]
+name = "tajrobe"
+version = "1.0.0"
+description = "Tajrobe Mentorship Marketplace"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = ["tajrobe-api", "tajrobe-worker"]
+
+[tool.uv.workspace]
+members = [
+    "apps/api",
+    "apps/worker",
+]
+
+[tool.uv.sources]
+tajrobe-api = { workspace = true }
+tajrobe-worker = { workspace = true }
+
+[tool.ruff]
+target-version = "py314"
+line-length = 100
+
+[tool.ruff.lint]
+ignore = ["B008", "BLE001"]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.3.0",
+    "pytest-asyncio>=0.24.0",
+    "httpx>=0.28.0",
+]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+pythonpath = [
+    ".",
+    "apps/api/src",
+    "apps/worker/src",
+]
+testpaths = [
+    "apps/api/tests",
+    "prompts",
+]
+python_files = [
+    "test_*.py",
+    "*_test.py",
+    "eval.py",
+]
