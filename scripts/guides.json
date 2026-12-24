@@ -1,0 +1,152 @@
+[
+  {
+    "id": "find-mentor",
+    "en": [
+      "Find the right mentor",
+      "You can look around without an account. To get suggestions or book, sign in with Resana.",
+      "Open Mentors and search by topic, skill or name. To save time, open Help me choose, say what you want help with and the most you want to pay, and press Suggest mentors.",
+      "You get up to five mentors, each with a reason. If nobody fits, use another word or raise the budget. On a mentor's page, Tell me when times open sends you one message when new times appear."
+    ],
+    "fa": [
+      "پیدا کردن منتور مناسب",
+      "دیدن منتورها حساب نمی‌خواهد. برای گرفتن پیشنهاد یا رزرو، با حساب رسانا وارد شوید.",
+      "منتورها را باز کنید و با موضوع، مهارت یا نام جست‌وجو کنید. برای انتخاب سریع‌تر، «کمکم کن انتخاب کنم» را باز کنید، بگویید در چه کاری کمک می‌خواهید و حداکثر چقدر می‌خواهید هزینه کنید، و «پیشنهاد منتور» را بزنید.",
+      "تا پنج منتور با دلیل می‌بینید. اگر کسی مناسب نبود، جور دیگری بنویسید یا بودجه را بیشتر کنید. در صفحهٔ هر منتور با «وقتی زمانی خالی شد خبرم کن» یک بار به شما خبر می‌دهیم."
+    ]
+  },
+  {
+    "id": "book-session",
+    "en": [
+      "Book a session",
+      "Sign in first. A paid session is paid from a workspace in Resana where Tajrobe is switched on; a free session needs none.",
+      "On the mentor's page choose a session, open See open times and press Keep this time. The time is yours for ten minutes. Write what you want from the session, add up to five files if they help, and press Continue to payment or Book for free.",
+      "The session appears under Sessions. A paid session is confirmed when Resana confirms the payment, which can take a minute. If the ten minutes run out, choose a time again; nothing was charged."
+    ],
+    "fa": [
+      "رزرو جلسه",
+      "اول وارد شوید. هزینهٔ جلسهٔ پولی از فضای کاری‌ای در رسانا پرداخت می‌شود که تجربه در آن فعال است؛ جلسهٔ رایگان به آن نیاز ندارد.",
+      "در صفحهٔ منتور یک جلسه انتخاب کنید، «دیدن زمان‌های آزاد» را باز کنید و «این زمان را برایم نگه دار» را بزنید. زمان ده دقیقه برای شما می‌ماند. بنویسید از جلسه چه می‌خواهید، اگر لازم است تا پنج فایل اضافه کنید و «ادامه و پرداخت» یا «رزرو رایگان» را بزنید.",
+      "جلسه در بخش جلسه‌ها دیده می‌شود. جلسهٔ پولی با تأیید پرداخت از طرف رسانا قطعی می‌شود و این کار ممکن است یک دقیقه طول بکشد. اگر ده دقیقه تمام شد، دوباره زمان انتخاب کنید؛ پولی کم نشده است."
+    ]
+  },
+  {
+    "id": "prepare-session",
+    "en": [
+      "Get ready for a session",
+      "You need a booked session that has not started.",
+      "Open the session and fill in Get ready: where you are now, and up to seven questions, the most important first. Suggest questions with AI adds ideas made from your goal; keep the ones you like and save.",
+      "The mentor reads it before the session, and you can change it until the start. Suggested questions reach the mentor only after you save."
+    ],
+    "fa": [
+      "آمادگی برای جلسه",
+      "یک جلسهٔ رزروشده لازم است که هنوز شروع نشده باشد.",
+      "جلسه را باز کنید و «آمادگی برای جلسه» را پر کنید: الان در چه وضعی هستید و حداکثر هفت سؤال، از مهم‌ترین. «پیشنهاد سؤال با هوش مصنوعی» از هدف جلسه سؤال می‌سازد؛ هر کدام را پسندیدید نگه دارید و ذخیره کنید.",
+      "منتور آن را قبل از جلسه می‌خواند و تا شروع جلسه می‌توانید تغییرش دهید. سؤال‌های پیشنهادی فقط بعد از ذخیره به منتور می‌رسد."
+    ]
+  },
+  {
+    "id": "join-session",
+    "en": [
+      "Join and finish a session",
+      "The meeting opens 15 minutes before the start. Join from the session's page, because that is what marks you as present.",
+      "Press Join the session, then Open the meeting. If the connection fails, Connection problem moves the session once, free, to another open time. If the other person has not come 15 minutes after the start, press The other person did not come.",
+      "After Finish the session you both have 24 hours to open a dispute. Until staff decide, no money moves. The mentor's notes and next steps appear on the same page."
+    ],
+    "fa": [
+      "ورود به جلسه و پایان آن",
+      "جلسه از ۱۵ دقیقه قبل از شروع باز می‌شود. از صفحهٔ خود جلسه وارد شوید، چون حضور شما همان‌جا ثبت می‌شود.",
+      "«ورود به جلسه» و سپس «باز کردن جلسه» را بزنید. اگر اینترنت مشکل داشت، «مشکل اینترنت» جلسه را یک بار رایگان به زمان آزاد دیگری می‌برد. اگر ۱۵ دقیقه بعد از شروع طرف مقابل نیامد، «طرف مقابل نیامد» را بزنید.",
+      "بعد از «تمام کردن جلسه» هر دو ۲۴ ساعت فرصت اعتراض دارید و تا وقتی تیم رسانا تصمیم نگیرد پول جابه‌جا نمی‌شود. یادداشت و قدم‌های بعدی منتور در همان صفحه می‌آید."
+    ]
+  },
+  {
+    "id": "cancel-refund",
+    "en": [
+      "Cancel and get your money back",
+      "Check how long is left until the session starts; the refund depends on it.",
+      "Open the session, press Cancel the session and give a reason. If the mentor suggests other times instead, choose one of them or press None of these work.",
+      "Up to 24 hours before the start you get the whole amount back, and after that half. If the mentor cancels or does not come, you get all of it. The session's page shows the amount; Resana sends it to a bank account."
+    ],
+    "fa": [
+      "لغو جلسه و بازگشت پول",
+      "ببینید تا شروع جلسه چقدر مانده است؛ مبلغ بازگشتی به آن بستگی دارد.",
+      "جلسه را باز کنید، «لغو جلسه» را بزنید و دلیل را بنویسید. اگر منتور زمان‌های دیگری پیشنهاد داد، یکی را انتخاب کنید یا «هیچ‌کدام مناسب نیست» را بزنید.",
+      "تا ۲۴ ساعت قبل از شروع، کل مبلغ و بعد از آن نصف مبلغ برمی‌گردد. اگر منتور لغو کند یا نیاید، کل مبلغ برمی‌گردد. مبلغ در صفحهٔ جلسه نوشته می‌شود و رسانا آن را به حساب بانکی واریز می‌کند."
+    ]
+  },
+  {
+    "id": "ask-question",
+    "en": [
+      "Ask one short question",
+      "Choose a mentor who takes short questions; their page shows Ask a question.",
+      "Write the question or press Record and say it. Then press Ask for free or Continue to payment.",
+      "The answer comes within 72 hours under Questions, in writing or as a recording. If the mentor declines or the 72 hours pass without an answer, what you paid is returned."
+    ],
+    "fa": [
+      "یک سؤال کوتاه بپرسید",
+      "منتوری را انتخاب کنید که سؤال کوتاه قبول می‌کند؛ در صفحه‌اش دکمهٔ «سؤال بپرسید» هست.",
+      "سؤال را بنویسید یا «ضبط» را بزنید و بگویید. سپس «ارسال رایگان سؤال» یا «ادامه و پرداخت» را بزنید.",
+      "جواب نوشته یا صوتی تا ۷۲ ساعت در بخش سؤال‌ها می‌آید. اگر منتور قبول نکند یا ۷۲ ساعت بدون جواب بگذرد، مبلغ پرداختی برمی‌گردد."
+    ]
+  },
+  {
+    "id": "group-session",
+    "en": [
+      "Take a seat in a group session",
+      "Group sessions have one mentor and up to 20 people. Sign in to take a seat.",
+      "Search Group sessions by topic, description or mentor. Narrow the results by price or choose Seats available to see sessions that have not started and still have space. Page links keep your filters. Open a session and press Take a seat or Continue to payment. You can also leave a question for the mentor.",
+      "The meeting link appears on the page once the mentor has set it. Giving up your seat returns the whole amount up to 24 hours before, and half after that. If the mentor cancels, everyone gets all of it back."
+    ],
+    "fa": [
+      "شرکت در جلسهٔ گروهی",
+      "جلسهٔ گروهی یک منتور و تا ۲۰ نفر دارد. برای ثبت‌نام وارد شوید.",
+      "در جلسه‌های گروهی موضوع، توضیح یا نام منتور را جست‌وجو کنید. با فیلتر قیمت یا «دارای جای خالی» جلسه‌هایی را پیدا کنید که هنوز شروع نشده‌اند و جا دارند. با تغییر صفحه فیلترها حفظ می‌شوند. جلسه را باز کنید و «ثبت‌نام در جلسه» یا «ادامه و پرداخت» را بزنید. همان‌جا می‌توانید سؤالی هم برای منتور بگذارید.",
+      "لینک جلسه بعد از ثبت منتور در همان صفحه می‌آید. اگر تا ۲۴ ساعت قبل ثبت‌نام را لغو کنید، همهٔ پول برمی‌گردد و بعد از آن نصفش. اگر منتور لغو کند، کل مبلغ به همه برمی‌گردد."
+    ]
+  },
+  {
+    "id": "become-mentor",
+    "en": [
+      "Become a mentor",
+      "Have a short description of your work ready, and a Sheba number if you want to be paid.",
+      "Open Become a mentor and fill in your profile. Choose whether your company is named, shown as an industry or hidden. Then add what you offer, with its length and price, and your weekly hours. A price of zero means free.",
+      "People can now find and book you in those hours. Leave the meeting link empty to get a Jitsi room for each session, or give your own Google Meet, Zoom or Teams link. Confirming your work email adds a badge."
+    ],
+    "fa": [
+      "منتور شدن",
+      "توضیح کوتاهی دربارهٔ کارتان آماده کنید و اگر می‌خواهید درآمد داشته باشید، شمارهٔ شبا را هم.",
+      "«منتور شوید» را باز کنید و پروفایل را پر کنید. انتخاب کنید شرکت با نام دیده شود، فقط صنعت آن، یا پنهان بماند. سپس خدمات خود را با مدت و هزینه و بعد ساعت‌های هفتگی را اضافه کنید. هزینهٔ صفر یعنی رایگان.",
+      "از این پس دیگران شما را پیدا می‌کنند و در همان ساعت‌ها رزرو می‌کنند. اگر لینک جلسه را خالی بگذارید برای هر جلسه یک اتاق جیتسی ساخته می‌شود؛ یا لینک گوگل‌میت، زوم یا تیمز خود را بگذارید. با تأیید ایمیل کاری نشان می‌گیرید."
+    ]
+  },
+  {
+    "id": "mentor-hours-earnings",
+    "en": [
+      "Manage your hours and earnings",
+      "You need a mentor profile.",
+      "In Weekly hours set your times, the break between sessions, the most sessions a day and your days off. For a longer break, switch on I am away in your profile and choose the date you come back. Earnings shows each amount.",
+      "While you are away nobody can find or book you, and booked sessions stay. An earning appears when the 24 hours for disputes are over, with Resana's share, yours, and whether it has been sent."
+    ],
+    "fa": [
+      "مدیریت ساعت‌ها و درآمد",
+      "پروفایل منتور لازم است.",
+      "در ساعت‌های هفتگی زمان‌ها، استراحت بین جلسه‌ها، حداکثر جلسه در روز و روزهای تعطیل را تعیین کنید. برای مدت طولانی‌تر، در پروفایل «در مرخصی هستم» را روشن کنید و تاریخ بازگشت را بگذارید. درآمد هر جلسه در بخش درآمد است.",
+      "در مرخصی کسی شما را پیدا یا رزرو نمی‌کند و جلسه‌های ثبت‌شده می‌ماند. هر درآمد بعد از ۲۴ ساعت مهلت اعتراض، با سهم رسانا، سهم شما و وضعیت واریز دیده می‌شود."
+    ]
+  },
+  {
+    "id": "privacy-safety",
+    "en": [
+      "Your data, your calendar and safety",
+      "You need to be signed in.",
+      "Open Account to download everything Tajrobe holds about you, to delete it, or to copy a private calendar link. Use Report or block on a mentor’s page to report them. If you also block them, Unblock replaces the booking controls on their page. Unblocking keeps the report.",
+      "Deletion waits until coming sessions and open payments are settled. Anyone who has the calendar link can see when your sessions are, so keep it to yourself. Resana staff read every report, and the mentor never sees who sent it."
+    ],
+    "fa": [
+      "اطلاعات، تقویم و امنیت شما",
+      "باید وارد حساب شده باشید.",
+      "حساب را باز کنید تا همهٔ اطلاعاتی را که تجربه از شما دارد دریافت یا حذف کنید، یا لینک خصوصی تقویم را کپی کنید. برای گزارش منتور، در صفحهٔ او «گزارش یا مسدود کردن» را بزنید. اگر او را مسدود کنید، به‌جای گزینه‌های رزرو، «رفع مسدودیت» نمایش داده می‌شود. رفع مسدودیت گزارش شما را حذف نمی‌کند.",
+      "حذف تا تسویهٔ جلسه‌های پیش رو و پرداخت‌های باز صبر می‌کند. هر کس لینک تقویم را داشته باشد زمان جلسه‌هایتان را می‌بیند؛ آن را به کسی ندهید. تیم رسانا همهٔ گزارش‌ها را می‌خواند و منتور نمی‌بیند چه کسی گزارش داده است."
+    ]
+  }
+]
