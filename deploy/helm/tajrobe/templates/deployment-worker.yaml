@@ -1,0 +1,53 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "tajrobe.fullname" . }}-worker
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+    app.kubernetes.io/component: worker
+spec:
+  replicas: {{ .Values.worker.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "resana-service.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: worker
+  template:
+    metadata:
+      labels:
+        {{- include "resana-service.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: worker
+    spec:
+      serviceAccountName: {{ .Values.serviceAccount.name }}
+      securityContext:
+        runAsNonRoot: {{ .Values.securityContext.runAsNonRoot }}
+        runAsUser: {{ .Values.securityContext.runAsUser }}
+        runAsGroup: {{ .Values.securityContext.runAsGroup }}
+        fsGroup: {{ .Values.securityContext.fsGroup }}
+      containers:
+        {{- range $name, $module := dict "worker" "tajrobe_worker.main" "relay" "tajrobe_api.events.relay" "consumer" "tajrobe_api.events.consumer" }}
+        - name: {{ $name }}
+          command: ["python", "-m", {{ $module | quote }}]
+          image: {{ include "tajrobe.workloadImage" (dict "requireDigests" $.Values.image.requireDigests "worker" true "image" $.Values.worker.image "component" $name "appVersion" $.Chart.AppVersion) | quote }}
+          imagePullPolicy: {{ $.Values.worker.image.pullPolicy }}
+          securityContext:
+            readOnlyRootFilesystem: {{ $.Values.securityContext.readOnlyRootFilesystem }}
+            allowPrivilegeEscalation: {{ $.Values.securityContext.allowPrivilegeEscalation }}
+            capabilities:
+              drop:
+                {{- toYaml $.Values.securityContext.capabilities.drop | nindent 16 }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "tajrobe.fullname" $ }}-config
+            {{- if $.Values.secrets.enabled }}
+            - secretRef:
+                name: {{ include "tajrobe.fullname" $ }}-secrets
+            {{- end }}
+          resources:
+            {{- toYaml $.Values.worker.resources | nindent 12 }}
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+        {{- end }}
+      volumes:
+        - name: tmp
+          emptyDir: {}
