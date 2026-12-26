@@ -1,0 +1,52 @@
+{{- if .Values.postgres.enabled -}}
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: {{ include "tajrobe.fullname" . }}-pg
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # before the migration, which needs it
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database
+spec:
+  instances: {{ .Values.postgres.instances | default 3 }}
+  imageName: {{ .Values.postgres.image | default "ghcr.io/cloudnative-pg/postgresql:18" }}
+  storage:
+    size: {{ .Values.postgres.storage | default "50Gi" }}
+  postgresql:
+    parameters:
+      max_connections: {{ .Values.postgres.maxConnections | default "200" | quote }}
+      shared_buffers: {{ .Values.postgres.sharedBuffers | default "1GB" | quote }}
+  bootstrap:
+    initdb:
+      database: {{ .Values.postgres.database | default "tajrobe_db" }}
+      owner: {{ .Values.postgres.user | default "tajrobe" }}
+  {{- if .Values.postgres.backups.enabled }}
+  plugins:
+    - name: barman-cloud.cloudnative-pg.io
+      isWALArchiver: true
+      parameters:
+        barmanObjectName: {{ .Values.postgres.backups.barmanObjectName | default "tajrobe-backups" }}
+  {{- end }}
+  monitoring:
+    enablePodMonitor: true
+---
+{{- if .Values.postgres.pooler.enabled }}
+apiVersion: postgresql.cnpg.io/v1
+kind: Pooler
+metadata:
+  name: {{ include "tajrobe.fullname" . }}-pg-pooler
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # the migration connects through it
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+    app.kubernetes.io/component: database-pooler
+spec:
+  cluster:
+    name: {{ include "tajrobe.fullname" . }}-pg
+  instances: {{ .Values.postgres.pooler.instances | default 2 }}
+  type: {{ .Values.postgres.pooler.type | default "rw" }}
+  pgbouncer:
+    poolMode: {{ .Values.postgres.pooler.poolMode | default "transaction" }}
+{{- end }}
+{{- end }}
