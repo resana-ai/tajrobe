@@ -1,0 +1,22 @@
+apiVersion: v2
+name: tajrobe
+description: Production Helm chart for Tajrobe Mentorship Marketplace (API, Web, Worker)
+type: application
+version: 1.0.0
+appVersion: "1.0.0"
+home: https://github.com/resana-ai/tajrobe
+icon: https://raw.githubusercontent.com/resana-ai/tajrobe/main/brand/tajrobe-icon-512.png
+sources:
+  - https://github.com/resana-ai/tajrobe
+keywords:
+  - tajrobe
+  - mentorship
+  - resana
+  - marketplace
+maintainers:
+  - name: Resana Platform DevOps
+    email: devops@resana.ai
+dependencies:
+  - name: resana-service
+    version: "~3.0.0"
+    repository: file://../resana-service # oci://ghcr.io/resana-ai/charts once published
