@@ -1,0 +1,55 @@
+{{- /* Events, answers and notices that wait or were refused. The measures come from the API's /metrics. */ -}}
+{{- $ns := .Release.Namespace }}
+{{- $runbook := "https://github.com/resana-ai/tajrobe/blob/main/docs/runbooks/open-work.md" }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ .Release.Name }}-open-work
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+spec:
+  groups:
+    - name: tajrobe.open-work
+      rules:
+        - alert: TajrobeDeletionOpen
+          expr: max(tajrobe_open_work{namespace="{{ $ns }}",kind="deletion",state="waiting"}) > 0
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: The data of a person who asked for deletion is still there
+            runbook: {{ $runbook }}
+        - alert: TajrobePrivacyAnswerOpen
+          expr: max(tajrobe_open_work{namespace="{{ $ns }}",kind="privacy",state="waiting"}) > 0
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: Core has not taken the answer to a person's privacy request
+            runbook: {{ $runbook }}
+        - alert: TajrobePaymentOpen
+          expr: max(tajrobe_open_work{namespace="{{ $ns }}",kind="payment",state="waiting"}) > 0
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: A payment that Core reported could not be booked, so somebody paid and did not get it
+            runbook: {{ $runbook }}
+        - alert: TajrobeOldestWaiting
+          expr: max(tajrobe_oldest_waiting_seconds{namespace="{{ $ns }}"}) > 300
+          for: 5m
+          labels: { severity: page }
+          annotations:
+            summary: An event or a notice has waited more than five minutes, so the relay or the worker may stand still
+            runbook: {{ $runbook }}
+        - alert: TajrobeRefused
+          expr: max(tajrobe_outbox_events{namespace="{{ $ns }}",state="refused"}) > 0 or max(tajrobe_open_work{namespace="{{ $ns }}",state="refused"}) > 0
+          for: 5m
+          labels: { severity: ticket }
+          annotations:
+            summary: An event or a notice was refused for good; it is set aside and needs a person
+            runbook: {{ $runbook }}
+        - alert: TajrobeMeasureMissing
+          expr: absent(tajrobe_oldest_waiting_seconds{namespace="{{ $ns }}"})
+          for: 10m
+          labels: { severity: ticket }
+          annotations:
+            summary: Nobody measures what waits, so the other alerts of this group cannot fire
+            runbook: {{ $runbook }}
