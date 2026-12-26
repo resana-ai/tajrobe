@@ -1,0 +1,190 @@
+# Default values for tajrobe.
+image:
+  # Set to true to prevent a release that still uses a tag for any rendered workload.
+  requireDigests: false
+
+global:
+  environment: production
+  imageRegistry: ghcr.io/resana-ai
+
+# Security configuration (Restricted Pod Security Standard)
+securityContext:
+  runAsNonRoot: true
+  runAsUser: 10001
+  runAsGroup: 10001
+  fsGroup: 10001
+  readOnlyRootFilesystem: true
+  allowPrivilegeEscalation: false
+  capabilities:
+    drop:
+      - ALL
+
+# API Deployment Configuration
+api:
+  replicaCount: 2
+  image:
+    repository: ghcr.io/resana-ai/tajrobe/api
+    tag: "1.0.0"
+    digest: ""
+    pullPolicy: IfNotPresent
+  port: 8000
+  resources:
+    limits:
+      cpu: 1000m
+      memory: 512Mi
+    requests:
+      cpu: 250m
+      memory: 256Mi
+  livenessProbe:
+    httpGet:
+      path: /healthz
+      port: 8000
+    initialDelaySeconds: 15
+    periodSeconds: 10
+    timeoutSeconds: 3
+    failureThreshold: 3
+  readinessProbe:
+    httpGet:
+      path: /readyz
+      port: 8000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+    timeoutSeconds: 2
+    failureThreshold: 2
+  startupProbe:
+    httpGet:
+      path: /healthz
+      port: 8000
+    failureThreshold: 30
+    periodSeconds: 2
+
+# Web (Frontend Next.js) Deployment Configuration
+web:
+  replicaCount: 2
+  image:
+    repository: ghcr.io/resana-ai/tajrobe/web
+    tag: "1.0.0"
+    digest: ""
+    pullPolicy: IfNotPresent
+  port: 3000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 200m
+      memory: 256Mi
+  livenessProbe:
+    httpGet:
+      path: /api/healthz
+      port: 3000
+    initialDelaySeconds: 20
+    periodSeconds: 15
+  readinessProbe:
+    httpGet:
+      path: /api/healthz
+      port: 3000
+    initialDelaySeconds: 10
+    periodSeconds: 5
+
+# Worker Deployment Configuration
+worker:
+  replicaCount: 1
+  image:
+    repository: ghcr.io/resana-ai/tajrobe/api  # the same image, other commands
+    tag: "1.0.0"
+    digest: ""
+    # Optional per-container pins in this pod. Unset entries inherit digest.
+    digests: {}
+    pullPolicy: IfNotPresent
+  resources:
+    limits:
+      cpu: 500m
+      memory: 512Mi
+    requests:
+      cpu: 150m
+      memory: 128Mi
+
+# Gateway API Configuration (Envoy Gateway per Handbook §11.1 & §11.5)
+gateway:
+  name: public
+  namespace: envoy-gateway-system
+
+host: tajrobe.resana.ai
+
+# Autoscaling (HPA)
+autoscaling:
+  api:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 10
+    targetCPUUtilizationPercentage: 80
+  web:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 8
+    targetCPUUtilizationPercentage: 80
+
+# Service Account
+serviceAccount:
+  create: true
+  name: tajrobe-sa
+
+# Plain settings. The Vault path below must hold DATABASE_URL, CORE_CLIENT_SECRET and
+# CALENDAR_FEED_SECRET for the backend, and SESSION_SECRET for the web app.
+env:
+  masirWebUrl: ""
+  coreInternalUrl: "http://resana-core:8000"
+  corePublicUrl: "https://resana.ai"
+  kafkaBootstrap: "kafka-bootstrap.kafka:9092"
+  jitsiBaseUrl: ""  # your Jitsi server; empty: mentors give their own meeting link
+
+# CloudNativePG PostgreSQL 18 Configuration (Handbook §11.6 & §18)
+postgres:
+  enabled: true
+  instances: 3
+  storage: 50Gi
+  image: ghcr.io/cloudnative-pg/postgresql:18
+  database: tajrobe_db
+  user: tajrobe
+  maxConnections: "200"
+  sharedBuffers: "1GB"
+  pooler:
+    enabled: true
+    instances: 2
+    type: rw
+    poolMode: transaction
+  backups:
+    enabled: true
+    barmanObjectName: tajrobe-backups  # S3 bucket placeholder
+    retention: 30d
+
+# External Secrets Operator (Vault integration per Handbook §11.1 & §11.5)
+secrets:
+  enabled: true
+  storeKind: ClusterSecretStore
+  storeName: vault
+  path: products/tajrobe            # Vault KV path placeholder
+  refreshInterval: 1h
+
+# Network Policies (Default deny + least privilege rules per Handbook §11.5)
+networkPolicy:
+  enabled: true
+  envoyNamespace: envoy-gateway-system
+  kafkaNamespace: kafka
+  coreNamespace: core
+  monitoringNamespace: monitoring
+
+# Pod Disruption Budget (Handbook §11.5)
+pdb:
+  enabled: true
+  api:
+    minAvailable: 1
+  web:
+    minAvailable: 1
+
+# Service Monitor (Prometheus Operator metrics scraping per Handbook §11.5)
+serviceMonitor:
+  enabled: true
+  path: /metrics
+  interval: 30s
