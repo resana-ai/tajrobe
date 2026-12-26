@@ -1,0 +1,34 @@
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: {{ include "tajrobe.fullname" . }}-route
+  labels:
+    {{- include "resana-service.labels" . | nindent 4 }}
+    app.kubernetes.io/component: ingress
+spec:
+  parentRefs:
+    - name: {{ .Values.gateway.name | default "public" }}
+      namespace: {{ .Values.gateway.namespace | default "envoy-gateway-system" }}
+  hostnames:
+    - {{ .Values.host | default "tajrobe.resana.ai" | quote }}
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /mcp
+        - path:
+            type: PathPrefix
+            value: /v1/mentors  # a mentor's calendar link and public profiles
+        - path:
+            type: Exact
+            value: /v1/calendar.ics  # a person's own calendar link
+      backendRefs:
+        - name: {{ include "tajrobe.fullname" . }}-api
+          port: {{ .Values.api.port | default 8000 }}
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: {{ include "tajrobe.fullname" . }}-web
+          port: {{ .Values.web.port | default 3000 }}
