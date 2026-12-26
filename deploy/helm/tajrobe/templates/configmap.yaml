@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "tajrobe.fullname" . }}-config
+  annotations:
+    argocd.argoproj.io/sync-wave: "-2" # before the migration, which needs it
+  labels:
+    {{- include "tajrobe.labels" . | nindent 4 }}
+data:
+  ENVIRONMENT: {{ .Values.global.environment | quote }}
+  TAJROBE_WEB_URL: "https://{{ .Values.host }}"
+  TAJROBE_API_URL: "https://{{ .Values.host }}"
+  CORS_ORIGINS: '["https://{{ .Values.host }}"]'
+  CORE_ISSUER: {{ .Values.env.corePublicUrl | quote }}
+  CORE_JWKS_URL: "{{ .Values.env.coreInternalUrl }}/.well-known/jwks.json"
+  CORE_API_URL: {{ .Values.env.coreInternalUrl | quote }}
+  CORE_CLIENT_ID: tajrobe-api
+  CORE_ASSISTANT_CLIENTS: {{ .Values.env.assistantClients | default "resana-copilot" | quote }}
+  KAFKA_BOOTSTRAP: {{ .Values.env.kafkaBootstrap | quote }}
+  TAJROBE_JITSI_BASE_URL: {{ .Values.env.jitsiBaseUrl | quote }}
+  API_INTERNAL_URL: "http://{{ include "tajrobe.fullname" . }}-api:{{ .Values.api.port }}"
+  APP_URL: "https://{{ .Values.host }}"
+  OIDC_ISSUER: {{ .Values.env.coreInternalUrl | quote }}
+  OIDC_PUBLIC_ISSUER: {{ .Values.env.corePublicUrl | quote }}
+  OIDC_CLIENT_ID: tajrobe-web
+  RESANA_COPILOT_URL: "{{ .Values.env.corePublicUrl }}/copilot"
+  MASIR_WEB_URL: {{ .Values.env.masirWebUrl | default "" | quote }}
