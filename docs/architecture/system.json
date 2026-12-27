@@ -1,0 +1,214 @@
+{
+  "name": "Tajrobe",
+  "subtitle": "From a mentor search to a confirmed conversation",
+  "chart": "tajrobe",
+  "mark": "apps/web/public/reference/mark.svg",
+  "nodes": {
+    "client": {
+      "at": [
+        0,
+        0
+      ],
+      "title": "Mentoring workspace",
+      "lines": [
+        "Mentor search and offers",
+        "Session booking and history"
+      ],
+      "icon": "calendar"
+    },
+    "api": {
+      "at": [
+        1,
+        0
+      ],
+      "title": "Tajrobe API",
+      "lines": [
+        "Slot and booking controls",
+        "Session and payout rules"
+      ],
+      "icon": "api"
+    },
+    "store": {
+      "at": [
+        2,
+        0
+      ],
+      "title": "PostgreSQL",
+      "lines": [
+        "Slots and reservation holds",
+        "Bookings and settlements"
+      ],
+      "icon": "database"
+    },
+    "assistant": {
+      "at": [
+        0,
+        1
+      ],
+      "title": "Resana Copilot",
+      "lines": [
+        "Guided tasks and free text",
+        "Signed-in user context"
+      ],
+      "icon": "bot"
+    },
+    "gateway": {
+      "at": [
+        1,
+        1
+      ],
+      "title": "Core tool gateway",
+      "lines": [
+        "MCP scopes and access rules",
+        "Delegated tool calls"
+      ],
+      "icon": "gateway"
+    },
+    "model": {
+      "at": [
+        0,
+        2
+      ],
+      "title": "Core model router",
+      "lines": [
+        "Eligible models and budgets",
+        "Provider access when enabled"
+      ],
+      "icon": "model"
+    },
+    "review": {
+      "at": [
+        1,
+        2
+      ],
+      "title": "Human review",
+      "lines": [
+        "Review the mentor and fee",
+        "Confirm the requested time"
+      ],
+      "icon": "shield"
+    },
+    "work": {
+      "at": [
+        2,
+        1
+      ],
+      "title": "Tajrobe worker",
+      "lines": [
+        "Expire unused holds",
+        "Settle eligible sessions"
+      ],
+      "icon": "worker"
+    },
+    "connection": {
+      "at": [
+        2,
+        2
+      ],
+      "title": "Core file service",
+      "lines": [
+        "Delete expired attachments",
+        "Respect file retention rules"
+      ],
+      "icon": "link"
+    }
+  },
+  "edges": [
+    {
+      "from": "client",
+      "to": "api",
+      "label": "HTTPS",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "api",
+      "to": "store",
+      "label": "SQL",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "assistant",
+      "to": "gateway",
+      "label": "Tools",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "gateway",
+      "to": "api",
+      "label": "Scoped request",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "assistant",
+      "to": "model",
+      "label": "When needed",
+      "optional": true,
+      "return": false
+    },
+    {
+      "from": "gateway",
+      "to": "review",
+      "label": "If required",
+      "optional": true,
+      "return": true
+    },
+    {
+      "from": "store",
+      "to": "work",
+      "label": "Read due work",
+      "optional": false,
+      "return": false
+    },
+    {
+      "from": "work",
+      "to": "connection",
+      "label": "File cleanup",
+      "optional": true,
+      "return": false
+    }
+  ],
+  "workloads": {
+    "api": {
+      "key": "api",
+      "enabled": true,
+      "replicas": 2,
+      "cpu": "250m",
+      "memory": "256Mi",
+      "scaling": true,
+      "controller": "HPA",
+      "minimum": 2,
+      "maximum": 10
+    },
+    "web": {
+      "key": "web",
+      "enabled": true,
+      "replicas": 2,
+      "cpu": "200m",
+      "memory": "256Mi",
+      "scaling": true,
+      "controller": "HPA",
+      "minimum": 2,
+      "maximum": 8
+    },
+    "worker": {
+      "key": "worker",
+      "enabled": true,
+      "replicas": 1,
+      "cpu": "450m",
+      "memory": "384Mi",
+      "scaling": false,
+      "controller": null,
+      "minimum": null,
+      "maximum": null,
+      "containers": [
+        "consumer",
+        "relay",
+        "worker"
+      ]
+    }
+  }
+}
