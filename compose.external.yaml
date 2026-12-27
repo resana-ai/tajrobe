@@ -1,0 +1,113 @@
+# External Resana Core and data services. Use this file alone. See docs/external-core.md.
+name: resana-tajrobe
+
+x-hard: &hard
+  init: true
+  read_only: true
+  tmpfs: ["/tmp"]
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 10m, max-file: "5" } }
+
+x-api: &api
+  <<: *hard
+  build: { context: ., dockerfile: deploy/docker/python.Dockerfile }
+  restart: unless-stopped
+  environment: &api-env
+    ENVIRONMENT: "production"
+    DATABASE_URL: "${TAJROBE_DATABASE_URL:?required}"
+    TAJROBE_WEB_URL: "${TAJROBE_WEB_URL:?required}"
+    TAJROBE_API_URL: "${TAJROBE_PUBLIC_API_URL:?required}"
+    CORS_ORIGINS: '["${TAJROBE_WEB_URL:?required}"]'
+    CORE_ISSUER: "${CORE_PUBLIC_URL:?required}"
+    CORE_JWKS_URL: "${CORE_INTERNAL_URL:?required}/.well-known/jwks.json"
+    CORE_API_URL: "${CORE_INTERNAL_URL:?required}"
+    CORE_CLIENT_ID: "tajrobe-api"
+    CORE_ASSISTANT_CLIENTS: "${CORE_ASSISTANT_CLIENTS:-resana-copilot}"
+    CORE_CLIENT_SECRET: "${TAJROBE_CORE_CLIENT_SECRET:?required}"
+    KAFKA_BOOTSTRAP: "${KAFKA_BOOTSTRAP:?required}"
+    CALENDAR_FEED_SECRET: "${TAJROBE_CALENDAR_FEED_SECRET:?required}"
+    TAJROBE_JITSI_BASE_URL: "${TAJROBE_JITSI_BASE_URL:-}"
+  depends_on:
+    tajrobe-migrate: { condition: service_completed_successfully }
+
+services:
+  tajrobe-migrate:
+    <<: *hard
+    build: { context: ., dockerfile: deploy/docker/python.Dockerfile }
+    command: ["alembic", "upgrade", "head"]
+    restart: "no"
+    environment:
+      <<: *api-env
+      DATABASE_URL: "${TAJROBE_MIGRATION_DATABASE_URL:?required}"
+    networks:
+      resana-production:
+        aliases: [tajrobe-migrate]
+
+  tajrobe-api:
+    <<: *api
+    expose: ["8000"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/readyz',timeout=4)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      resana-production:
+        aliases: [tajrobe-api]
+
+  tajrobe-relay:
+    <<: *api
+    command: ["python", "-m", "tajrobe_api.events.relay"]
+    networks:
+      resana-production:
+        aliases: [tajrobe-relay]
+
+  tajrobe-consumer:
+    <<: *api
+    command: ["python", "-m", "tajrobe_api.events.consumer"]
+    networks:
+      resana-production:
+        aliases: [tajrobe-consumer]
+
+  tajrobe-worker:
+    <<: *api
+    command: ["python", "-m", "tajrobe_worker.main"]
+    networks:
+      resana-production:
+        aliases: [tajrobe-worker]
+
+  tajrobe-web:
+    <<: *hard
+    tmpfs: ["/tmp", "/app/apps/web/.next/cache:uid=10001,gid=10001"]
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile }
+    restart: unless-stopped
+    expose: ["3000"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    depends_on:
+      tajrobe-api: { condition: service_healthy }
+    environment:
+      ENVIRONMENT: "production"
+      API_INTERNAL_URL: "http://tajrobe-api:8000"
+      APP_URL: "${TAJROBE_WEB_URL:?required}"
+      RESANA_RENEWAL_REDIS_URL: "${RESANA_RENEWAL_REDIS_URL:-}"
+      RESANA_RENEWAL_SECRET: "${TAJROBE_RENEWAL_SECRET:-}"
+      OIDC_ISSUER: "${CORE_INTERNAL_URL:?required}"
+      OIDC_PUBLIC_ISSUER: "${CORE_PUBLIC_URL:?required}"
+      OIDC_CLIENT_ID: "tajrobe-web"
+      SESSION_SECRET: "${TAJROBE_WEB_SESSION_SECRET:?required}"
+      RESANA_COPILOT_URL: "${CORE_PUBLIC_URL:?required}/copilot"
+      MASIR_WEB_URL: "${MASIR_WEB_URL:-}"
+    networks:
+      resana-production:
+        aliases: [tajrobe-web]
+
+networks:
+  # Coolify reads the network name before environment expansion. Override with a second YAML file.
+  resana-production:
+    name: resana-production
+    external: true
