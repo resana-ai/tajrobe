@@ -1,0 +1,218 @@
+# Tajrobe in the Resana registry. This file is authoritative; Core's copy under deploy/products/ is made from it
+# byte for byte by scripts/sync_manifests.py in the Core checkout.
+id: tajrobe
+name:
+  en: Tajrobe
+  fa: تجربه
+summary:
+  en: "Book a session with a mentor who has done the job, or ask one short question."
+  fa: "با منتوری که همین راه را رفته جلسه بگذارید یا یک سؤال کوتاه بپرسید."
+public_url: ${TAJROBE_WEB_URL:-http://localhost:3360}
+api_url: ${TAJROBE_API_URL:-http://localhost:9360}
+mcp:
+  url: ${TAJROBE_API_URL:-http://localhost:9360}/mcp/
+  audience: tajrobe
+oidc_clients:
+- client_id: tajrobe-web
+  name: Tajrobe web
+  type: public
+  first_party: true
+  redirect_uris:
+  - ${TAJROBE_WEB_URL:-http://localhost:3360}/api/auth/callback
+  post_logout_redirect_uris:
+  - ${TAJROBE_WEB_URL:-http://localhost:3360}
+  scopes:
+  - openid
+  - profile
+  - email
+  - offline_access
+  - tajrobe.*
+  - core.me:read
+  - core.ai:use
+  - core.agents:write
+  - core.approvals:write
+- client_id: tajrobe-api
+  name: Tajrobe API
+  grant_types:
+  - client_credentials
+  scopes:
+  - platform
+  - tajrobe.*
+  - core.orgs:read
+  - core.people:read
+  - core.authz:read
+  - core.dsr:write
+  - core.billing:write
+  - core.notifications:write
+  - core.audit:write
+  - core.reference:read
+  - core.ai:use
+  - core.files:write
+  - core.messages:write
+  - core.grants:write
+  - core.approvals:write
+scopes:
+- name: tajrobe.mentors:read
+  description:
+    en: "Find mentors and open times"
+    fa: "پیدا کردن منتور و زمان‌های آزاد"
+  agent: true
+- name: tajrobe.bookings:read
+  description:
+    en: "See your sessions"
+    fa: "دیدن جلسه‌های شما"
+  agent: true
+- name: tajrobe.bookings:write
+  description:
+    en: "Book, move and cancel sessions"
+    fa: "رزرو، جابه‌جایی و لغو جلسه"
+  agent: true
+- name: tajrobe.questions:read
+  description:
+    en: "Read your questions and answers"
+    fa: "خواندن سؤال‌ها و جواب‌ها"
+  agent: true
+- name: tajrobe.questions:write
+  description:
+    en: "Ask a mentor a question"
+    fa: "سؤال پرسیدن از منتور"
+  agent: true
+- name: tajrobe.sessions:read
+  description:
+    en: "Read session notes"
+    fa: "خواندن یادداشت جلسه"
+  agent: true
+  outside: false
+- name: tajrobe.sessions:write
+  description:
+    en: "Update session notes and attendance"
+    fa: "ثبت یادداشت و حضور"
+  agent: true
+  outside: false
+- name: tajrobe.reviews:write
+  description:
+    en: "Review a mentor"
+    fa: "ثبت نظر دربارهٔ منتور"
+  agent: true
+  outside: false
+- name: tajrobe.safety:write
+  description:
+    en: "Report a problem"
+    fa: "گزارش مشکل"
+  agent: true
+  outside: false
+- name: tajrobe.mentor:read
+  description:
+    en: "See your mentor profile"
+    fa: "دیدن پروفایل منتوری شما"
+  agent: true
+  outside: false
+- name: tajrobe.mentor:write
+  description:
+    en: "Manage your mentor profile and hours"
+    fa: "مدیریت پروفایل و زمان‌های منتوری"
+  agent: true
+  outside: false
+- name: tajrobe.ops:read
+  description:
+    en: "See trust and safety reports"
+    fa: "دیدن گزارش‌های ایمنی"
+  staff_only: true
+- name: tajrobe.ops:write
+  description:
+    en: "Decide on trust and safety reports"
+    fa: "تصمیم دربارهٔ گزارش‌های ایمنی"
+  staff_only: true
+events:
+  publishes:
+  - tajrobe.session.booked
+  - tajrobe.session.completed
+  - tajrobe.session.cancelled
+  - tajrobe.session.no_show
+  - tajrobe.review.published
+  - tajrobe.question.answered
+  consumes:
+  - core.dsr.requested
+  - core.user.deleted
+  - core.invoice.paid
+tools:
+  find_mentors: read
+  book_session: outward
+  ask_question: outward
+  list_my_sessions: read
+  search_records: read
+  get_mentor_slots: read
+  get_mentor: read
+  match_mentors: read
+  get_mentor_reviews: read
+  wait_for_mentor: write
+  stop_waiting_for_mentor: write
+  is_waiting_for_mentor: read
+  get_session: read
+  cancel_session: outward
+  propose_session_times: outward
+  accept_session_time: outward
+  decline_session_times: outward
+  report_connection_problem: outward
+  suggest_session_questions: read
+  prepare_session: outward
+  set_session_meeting_link: outward
+  join_session: critical
+  complete_session: critical
+  report_no_show: critical
+  get_session_attendance: read
+  get_session_notes: read
+  draft_session_notes: read
+  save_session_notes: outward
+  check_session_task: write
+  get_session_review: read
+  review_session: outward
+  open_session_dispute: outward
+  list_session_disputes: read
+  report_person: outward
+  unblock_mentor: write
+  list_my_questions: read
+  get_question: read
+  answer_question: outward
+  decline_question: outward
+  list_group_sessions: read
+  get_group_session: read
+  get_my_group_seat: read
+  join_group_session: outward
+  leave_group_session: outward
+  ask_group_question: outward
+  create_group_session: outward
+  cancel_group_session: outward
+  mark_group_question_answered: outward
+  get_my_mentor_profile: read
+  become_mentor: outward
+  update_mentor_profile: outward
+  get_my_mentor_hours: read
+  set_mentor_hours: outward
+  create_offering: outward
+  update_offering: outward
+  archive_offering: outward
+  list_my_earnings: read
+  get_my_account: read
+  export_my_data: critical
+  delete_my_data: critical
+  list_staff_disputes: read
+  list_staff_reports: read
+  list_staff_payouts: read
+  list_staff_refunds: read
+  decide_dispute: critical
+  decide_report: critical
+  record_transfer: critical
+limits:
+  questions_per_month:
+    en: "Questions per month"
+    fa: "سؤال در ماه"
+    kind: count
+plans:
+- id: tajrobe-free
+  name_en: Free
+  name_fa: رایگان
+  price_month_irr: 0
+  default: true
+  limits:
+    questions_per_month: 5
