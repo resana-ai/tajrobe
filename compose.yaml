@@ -1,0 +1,64 @@
+# Development: Tajrobe with its own database, next to a Core already running on this machine.
+# Core: resana-core with `docker compose up` (http://localhost:8080). Copy .env.example to .env first.
+name: tajrobe
+
+x-api: &api
+  build: { context: ., dockerfile: deploy/docker/python.Dockerfile }
+  env_file: .env
+  environment: &api-env
+    DATABASE_URL: postgresql+asyncpg://tajrobe:tajrobe@postgres:5432/tajrobe
+    CORE_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+    CORE_API_URL: ${CORE_DOCKER_URL:-http://host.docker.internal:8080}
+    CORE_JWKS_URL: ${CORE_DOCKER_URL:-http://host.docker.internal:8080}/.well-known/jwks.json
+  extra_hosts: ["host.docker.internal:host-gateway"]
+  depends_on:
+    migrate: { condition: service_completed_successfully }
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment: { POSTGRES_USER: tajrobe, POSTGRES_PASSWORD: tajrobe, POSTGRES_DB: tajrobe }
+    volumes: ["postgres_data:/var/lib/postgresql"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tajrobe"]
+      interval: 5s
+      retries: 10
+
+  migrate:
+    <<: *api
+    command: ["alembic", "upgrade", "head"]
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  api:
+    <<: *api
+    ports: ["9360:8000"]
+
+  relay:
+    <<: *api
+    command: ["python", "-m", "tajrobe_api.events.relay"]
+
+  worker:
+    <<: *api
+    command: ["python", "-m", "tajrobe_worker.main"]
+
+  # Payments and data requests arrive as events: docker compose --profile events up
+  consumer:
+    <<: *api
+    profiles: [events]
+    command: ["python", "-m", "tajrobe_api.events.consumer"]
+
+  web:
+    build: { context: ., dockerfile: deploy/docker/next.Dockerfile }
+    env_file: .env
+    environment:
+      API_INTERNAL_URL: http://api:8000
+      OIDC_ISSUER: ${CORE_DOCKER_URL:-http://host.docker.internal:8080}
+      OIDC_PUBLIC_ISSUER: ${CORE_ISSUER:-http://localhost:8080}
+      RESANA_COPILOT_URL: ${CORE_ISSUER:-http://localhost:8080}/copilot
+    extra_hosts: ["host.docker.internal:host-gateway"]
+    ports: ["3360:3000"]
+    depends_on: [api]
+
+volumes:
+  postgres_data:
