@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tajrobe CloudEvents Specification",
+  "description": "Standardized event contracts published via transactional outbox to Kafka",
+  "definitions": {
+    "TajrobeBaseEvent": {
+      "type": "object",
+      "required": ["specversion", "id", "source", "type", "time", "datacontenttype", "data"],
+      "properties": {
+        "specversion": { "type": "string", "enum": ["1.0"] },
+        "id": { "type": "string", "format": "uuid" },
+        "source": { "type": "string", "enum": ["https://tajrobe.resana.ai"] },
+        "datacontenttype": { "type": "string", "enum": ["application/json"] },
+        "time": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "events": [
+    {
+      "type": "tajrobe.session.booked",
+      "description": "Emitted when a mentorship session is confirmed (paid into escrow or free).",
+      "payloadSchema": {
+        "type": "object",
+        "required": ["booking_id", "booking_code", "mentor_id", "mentee_id", "start_time_utc", "end_time_utc", "price_toman", "is_free"],
+        "properties": {
+          "booking_id": { "type": "string", "format": "uuid" },
+          "booking_code": { "type": "string" },
+          "mentor_id": { "type": "string", "format": "uuid" },
+          "mentee_id": { "type": "string" },
+          "start_time_utc": { "type": "string", "format": "date-time" },
+          "end_time_utc": { "type": "string", "format": "date-time" },
+          "price_toman": { "type": "integer" },
+          "is_free": { "type": "boolean" }
+        }
+      }
+    },
+    {
+      "type": "tajrobe.session.completed",
+      "description": "Emitted when a session concludes and enters the 24-hour clearing window.",
+      "payloadSchema": {
+        "type": "object",
+        "required": ["booking_id", "mentor_id", "mentee_id", "completed_at_utc"],
+        "properties": {
+          "booking_id": { "type": "string", "format": "uuid" },
+          "mentor_id": { "type": "string", "format": "uuid" },
+          "mentee_id": { "type": "string" },
+          "completed_at_utc": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    {
+      "type": "tajrobe.review.published",
+      "description": "Emitted when a mentee submits a verified review and rating.",
+      "payloadSchema": {
+        "type": "object",
+        "required": ["review_id", "booking_id", "mentor_id", "rating"],
+        "properties": {
+          "review_id": { "type": "string", "format": "uuid" },
+          "booking_id": { "type": "string", "format": "uuid" },
+          "mentor_id": { "type": "string", "format": "uuid" },
+          "rating": { "type": "integer", "minimum": 1, "maximum": 5 }
+        }
+      }
+    },
+    {
+      "type": "tajrobe.payout.requested",
+      "description": "Emitted when the 24-hour dispute buffer expires and funds are queued for Sheba settlement.",
+      "payloadSchema": {
+        "type": "object",
+        "required": ["payout_id", "mentor_id", "booking_id", "net_amount_toman", "sheba_payee_id"],
+        "properties": {
+          "payout_id": { "type": "string", "format": "uuid" },
+          "mentor_id": { "type": "string", "format": "uuid" },
+          "booking_id": { "type": "string", "format": "uuid" },
+          "net_amount_toman": { "type": "integer" },
+          "sheba_payee_id": { "type": "string" }
+        }
+      }
+    }
+  ]
+}
