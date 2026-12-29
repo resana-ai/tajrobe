@@ -1,0 +1,159 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Tajrobe MCP Tools Contract",
+  "description": "Model Context Protocol tools exposed by Tajrobe for agentic career workflows",
+  "tools": [
+    {
+      "name": "find_mentors",
+      "description": "Search or suggest mentors by professional role, technical skill, language, or maximum budget in Toman.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "goal": {
+            "type": "string",
+            "description": "Natural language career goal or interview preparation objective"
+          },
+          "role": {
+            "type": "string",
+            "description": "Target job title (e.g. 'Backend Engineer', 'Product Manager')"
+          },
+          "skill": {
+            "type": "string",
+            "description": "Specific skill name (e.g. 'Go', 'System Design', 'React')"
+          },
+          "language": {
+            "type": "string",
+            "enum": ["fa", "en", "both"],
+            "description": "Session language preference"
+          },
+          "max_price_toman": {
+            "type": "integer",
+            "description": "Maximum fee cap in Toman (use 0 for free sessions only)"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 20
+          }
+        }
+      }
+    },
+    {
+      "name": "get_mentor_slots",
+      "description": "Retrieve open calendar booking slots for a specific mentor converted to the viewer timezone.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["mentor_id"],
+        "properties": {
+          "mentor_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unique identifier of the mentor"
+          },
+          "timezone": {
+            "type": "string",
+            "default": "Asia/Tehran",
+            "description": "Target IANA timezone to calculate slot intervals"
+          },
+          "days_ahead": {
+            "type": "integer",
+            "default": 7,
+            "maximum": 30,
+            "description": "Number of days forward to search"
+          }
+        }
+      }
+    },
+    {
+      "name": "hold_slot",
+      "description": "Temporarily reserve a chosen mentor time slot for 10-15 minutes to prevent race conditions during booking preparation.",
+      "inputSchema": {
+        "type": "object",
+        "required": ["offering_id", "slot_start_utc"],
+        "properties": {
+          "offering_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The specific mentorship offering ID"
+          },
+          "slot_start_utc": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Slot start timestamp in UTC ISO-8601 format"
+          }
+        }
+      }
+    },
+    {
+      "name": "book_session",
+      "description": "Complete a session reservation from an active hold. Free offerings confirm instantly; paid offerings generate a secure escrow payment URL.",
+      "critical": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["hold_id", "pre_session_goal"],
+        "properties": {
+          "hold_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "The active reservation hold ID"
+          },
+          "pre_session_goal": {
+            "type": "string",
+            "description": "Description of what the mentee aims to achieve in this session"
+          },
+          "answers": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Answers to the mentor's intake questions"
+          }
+        }
+      }
+    },
+    {
+      "name": "ask_question",
+      "description": "Send a lightweight asynchronous text question to a mentor with a 72-hour SLA response guarantee.",
+      "critical": true,
+      "inputSchema": {
+        "type": "object",
+        "required": ["mentor_id", "offering_id", "question_text"],
+        "properties": {
+          "mentor_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Target mentor UUID"
+          },
+          "offering_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Target Q&A offering UUID"
+          },
+          "question_text": {
+            "type": "string",
+            "maxLength": 1500,
+            "description": "Question body text"
+          }
+        }
+      }
+    },
+    {
+      "name": "list_my_sessions",
+      "description": "Retrieve current user's upcoming, active, and past sessions with direct meeting links and open action items.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": ["all", "upcoming", "completed", "cancelled"],
+            "default": "upcoming",
+            "description": "Filter sessions by status"
+          },
+          "limit": {
+            "type": "integer",
+            "default": 10,
+            "maximum": 50
+          }
+        }
+      }
+    }
+  ]
+}
