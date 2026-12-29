@@ -1,0 +1,584 @@
+openapi: 3.1.0
+info:
+  title: Tajrobe Mentorship Marketplace API
+  version: 1.0.0
+  description: Public and internal API contracts for Tajrobe mentorship marketplace.
+servers:
+  - url: https://tajrobe.resana.ai/v1
+    description: Production environment
+  - url: http://localhost:8000/v1
+    description: Local development environment
+
+paths:
+  /mentors:
+    get:
+      summary: Search and filter mentors
+      operationId: searchMentors
+      parameters:
+        - name: query
+          in: query
+          schema:
+            type: string
+          description: Search keywords (role, company, skill)
+        - name: role
+          in: query
+          schema:
+            type: string
+        - name: skill
+          in: query
+          schema:
+            type: string
+        - name: language
+          in: query
+          schema:
+            type: string
+            enum: [fa, en, both]
+        - name: max_price
+          in: query
+          schema:
+            type: integer
+          description: Maximum price in Toman
+        - name: free_only
+          in: query
+          schema:
+            type: boolean
+        - name: available_within_days
+          in: query
+          schema:
+            type: integer
+            default: 7
+        - name: cursor
+          in: query
+          schema:
+            type: string
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        '200':
+          description: Successful mentor list retrieval
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorListResponse'
+
+  /mentors/{mentor_id}:
+    get:
+      summary: Get public mentor profile
+      operationId: getMentorProfile
+      parameters:
+        - name: mentor_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Mentor profile details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MentorDetailResponse'
+        '404':
+          $ref: '#/components/responses/NotFoundProblem'
+
+  /mentors/{mentor_id}/availability:
+    get:
+      summary: Get open available slots for a mentor
+      operationId: getMentorAvailability
+      parameters:
+        - name: mentor_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+        - name: timezone
+          in: query
+          schema:
+            type: string
+            default: Asia/Tehran
+          description: Viewer target IANA timezone
+        - name: from_date
+          in: query
+          schema:
+            type: string
+            format: date
+        - name: to_date
+          in: query
+          schema:
+            type: string
+            format: date
+      responses:
+        '200':
+          description: List of available time slots
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AvailabilitySlotsResponse'
+
+  /holds:
+    post:
+      summary: Temporarily hold a 10-minute slot
+      operationId: createSlotHold
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateHoldRequest'
+      responses:
+        '201':
+          description: Hold created successfully
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SlotHoldResponse'
+        '409':
+          description: Slot is already held or booked
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /bookings:
+    post:
+      summary: Confirm a booking from an active hold
+      operationId: createBooking
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateBookingRequest'
+      responses:
+        '201':
+          description: Booking confirmed (or checkout URL provided)
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingResponse'
+        '400':
+          $ref: '#/components/responses/ValidationProblem'
+        '410':
+          description: Hold expired
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/ProblemDetails'
+
+  /bookings/{booking_id}:
+    get:
+      summary: Get session details and room links
+      operationId: getBooking
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Booking session details
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BookingDetailResponse'
+
+  /bookings/{booking_id}/join:
+    post:
+      summary: Log attendance witness entry
+      operationId: recordAttendanceJoin
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Attendance recorded
+
+  /bookings/{booking_id}/complete:
+    post:
+      summary: Mark session completed by participant
+      operationId: completeSession
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        '200':
+          description: Completion recorded
+
+  /bookings/{booking_id}/cancel:
+    post:
+      summary: Cancel booking according to snapshot policy
+      operationId: cancelBooking
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+      responses:
+        '200':
+          description: Cancellation processed with refund summary
+
+  /bookings/{booking_id}/reschedule:
+    post:
+      summary: Report connection problem or request reschedule
+      operationId: rescheduleBooking
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                is_connection_problem:
+                  type: boolean
+                proposed_slot_start:
+                  type: string
+                  format: date-time
+      responses:
+        '200':
+          description: Reschedule recorded
+
+  /bookings/{booking_id}/review:
+    post:
+      summary: Submit a session review
+      operationId: createReview
+      parameters:
+        - name: booking_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateReviewRequest'
+      responses:
+        '201':
+          description: Review published
+
+  /questions:
+    post:
+      summary: Submit short text or voice question
+      operationId: createQuestion
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateQuestionRequest'
+      responses:
+        '201':
+          description: Question submitted with 72h SLA
+
+  /questions/{question_id}/answer:
+    post:
+      summary: Mentor answer to question
+      operationId: answerQuestion
+      parameters:
+        - name: question_id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AnswerQuestionRequest'
+      responses:
+        '200':
+          description: Answer delivered
+
+components:
+  schemas:
+    MentorListResponse:
+      type: object
+      properties:
+        items:
+          type: array
+          items:
+            $ref: '#/components/schemas/MentorSummary'
+        next_cursor:
+          type: string
+          nullable: true
+
+    MentorSummary:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        headline:
+          type: string
+        company_display:
+          type: string
+        rating_bayesian:
+          type: number
+        total_sessions:
+          type: integer
+        starting_price_toman:
+          type: integer
+        nearest_slot_utc:
+          type: string
+          format: date-time
+          nullable: true
+        is_new:
+          type: boolean
+
+    MentorDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        display_name:
+          type: string
+        headline:
+          type: string
+        bio:
+          type: string
+        industry:
+          type: string
+        company_display:
+          type: string
+        verified_work_email:
+          type: boolean
+        rating_bayesian:
+          type: number
+        total_sessions:
+          type: integer
+        timezone:
+          type: string
+        offerings:
+          type: array
+          items:
+            $ref: '#/components/schemas/OfferingItem'
+
+    OfferingItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        offering_type:
+          type: string
+        title:
+          type: string
+        duration_minutes:
+          type: integer
+        price_toman:
+          type: integer
+        is_free:
+          type: boolean
+        language:
+          type: string
+        intake_questions:
+          type: array
+          items:
+            type: string
+
+    AvailabilitySlotsResponse:
+      type: object
+      properties:
+        mentor_id:
+          type: string
+          format: uuid
+        timezone:
+          type: string
+        slots:
+          type: array
+          items:
+            $ref: '#/components/schemas/TimeSlot'
+
+    TimeSlot:
+      type: object
+      properties:
+        start_utc:
+          type: string
+          format: date-time
+        end_utc:
+          type: string
+          format: date-time
+        start_local_formatted:
+          type: string
+        jalali_date:
+          type: string
+
+    CreateHoldRequest:
+      type: object
+      required: [offering_id, start_time_utc]
+      properties:
+        offering_id:
+          type: string
+          format: uuid
+        start_time_utc:
+          type: string
+          format: date-time
+
+    SlotHoldResponse:
+      type: object
+      properties:
+        hold_id:
+          type: string
+          format: uuid
+        expires_at_utc:
+          type: string
+          format: date-time
+        remaining_seconds:
+          type: integer
+
+    CreateBookingRequest:
+      type: object
+      required: [hold_id, pre_session_goal]
+      properties:
+        hold_id:
+          type: string
+          format: uuid
+        pre_session_goal:
+          type: string
+        answers:
+          type: array
+          items:
+            type: string
+        attachment_file_ids:
+          type: array
+          items:
+            type: string
+
+    BookingResponse:
+      type: object
+      properties:
+        booking_id:
+          type: string
+          format: uuid
+        booking_code:
+          type: string
+        status:
+          type: string
+        checkout_url:
+          type: string
+          nullable: true
+
+    BookingDetailResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        booking_code:
+          type: string
+        status:
+          type: string
+        start_time_utc:
+          type: string
+          format: date-time
+        end_time_utc:
+          type: string
+          format: date-time
+        meeting_url_primary:
+          type: string
+        meeting_url_fallback:
+          type: string
+        price_toman:
+          type: integer
+
+    CreateReviewRequest:
+      type: object
+      required: [rating, review_text]
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        review_text:
+          type: string
+
+    CreateQuestionRequest:
+      type: object
+      required: [offering_id]
+      properties:
+        offering_id:
+          type: string
+          format: uuid
+        question_text:
+          type: string
+          maxLength: 1500
+        question_audio_url:
+          type: string
+
+    AnswerQuestionRequest:
+      type: object
+      properties:
+        answer_text:
+          type: string
+        answer_audio_url:
+          type: string
+
+    ProblemDetails:
+      type: object
+      required: [type, title, status, trace_id]
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        trace_id:
+          type: string
+
+  responses:
+    NotFoundProblem:
+      description: Entity not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
+
+    ValidationProblem:
+      description: Invalid request parameters
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/ProblemDetails'
