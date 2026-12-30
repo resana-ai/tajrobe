@@ -71,6 +71,14 @@ Find a mentor who has led a transition into your target role. Compare available 
 
 ![Prepare a focused agenda for an interview practice session and save the questions for your mentor.](docs/images/detail.png)
 
+### Show people what an hour with you can cover
+
+Choose the days and hours that fit your week. Give each session a clear outcome, then tell the person booking it what to prepare. A portfolio review can start with one question about a specific project.
+
+**[Plan weekly mentoring hours across four working days.](docs/guide/en/features.md)**
+
+![Plan weekly mentoring hours across four working days.](docs/images/page.png)
+
 ## AI agents and human review
 
 <p>
@@ -111,6 +119,10 @@ sequenceDiagram
 
 > [!CAUTION]
 > A portfolio example can reveal a client’s private information. Remove identities and confidential project details before sharing material with a mentor.
+
+**[Draft a 60-minute portfolio review and its preparation questions.](docs/guide/en/features.md)**
+
+![Draft a 60-minute portfolio review and its preparation questions.](docs/images/context.png)
 
 ## System design
 
@@ -256,6 +268,8 @@ The sample chart renders **22 Kubernetes objects** without test hooks. Open the 
 <a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
 <a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
 </p>
+
+[Download the release package](https://github.com/resana-ai/tajrobe/releases) · [Browse GitHub Packages](https://github.com/orgs/resana-ai/packages)
 
 Before rolling out Tajrobe, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
