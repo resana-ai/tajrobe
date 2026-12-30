@@ -72,3 +72,7 @@ Thumbs.db
 # Legacy fonts are outside the distributed UI. Keep local copies private.
 /apps/web/public/fonts/iranyekan-*.woff
 /apps/web/public/fonts/cube.woff
+
+/.specify/
+/.claude/skills/
+/.agents/skills/
