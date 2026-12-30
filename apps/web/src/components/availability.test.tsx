@@ -74,7 +74,9 @@ it.each(["fa", "en"] as const)("adds and removes a range without changing anothe
   expect(entries("rule_day")).toEqual(["0", "1"]);
   expect(entries("rule_start")).toEqual(["12:00", "17:00"]);
   const second = within(add.closest("li")!);
-  const start = second.getAllByRole("combobox")[0]!;
+  const separator = locale === "en" ? ", " : "، ";
+  const start = second.getByRole("combobox", { name: t.days[1] + separator + t.from });
+  expect(second.getByRole("combobox", { name: t.days[1] + separator + t.to })).toHaveValue("20:00");
   fireEvent.change(start, { target: { value: "17:15" } });
   expect(entries("rule_start")).toEqual(["12:00", "17:15"]);
   await user.click(second.getByRole("button", { name: t.remove }));

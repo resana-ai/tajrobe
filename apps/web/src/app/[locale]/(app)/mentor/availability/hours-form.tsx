@@ -57,9 +57,9 @@ export function HoursForm({ rules, buffer, max, daysOff }: { rules: Omit<Rule, "
                   own.map((row) => (
                     <div key={row.key} className="grid grid-cols-[minmax(6.25rem,7rem)_1.25rem_minmax(6.25rem,7rem)_2.5rem] items-center justify-start gap-2 text-sm">
                       <input type="hidden" name="rule_day" value={day} />
-                      <TimeSelect name="rule_start" defaultValue={row.start} aria-label={`${t(`days.${day}`)}، ${t("from")}`} required />
+                      <TimeSelect name="rule_start" defaultValue={row.start} aria-label={f.list([t(`days.${day}`), t("from")])} required />
                       <span className="text-muted">{t("to")}</span>
-                      <TimeSelect name="rule_end" defaultValue={row.end} aria-label={`${t(`days.${day}`)}، ${t("to")}`} required />
+                      <TimeSelect name="rule_end" defaultValue={row.end} aria-label={f.list([t(`days.${day}`), t("to")])} required />
                       <Button variant="ghost" size="icon" aria-label={t("remove")} onClick={() => setRows((all) => all.filter((r) => r.key !== row.key))}>
                         <X aria-hidden />
                       </Button>

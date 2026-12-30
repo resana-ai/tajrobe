@@ -74,7 +74,7 @@ export default async function ProfilePage({ params }: PageProps) {
                 options={(["named", "industry_only", "hidden"] as const).map((value) => ({ value, label: t(value) }))}
               />
             </div>
-            <TextField name="skills" placeholder={t("skillsEx")} label={t("skills")} defaultValue={profile?.skills?.join("، ")} />
+            <TextField name="skills" placeholder={t("skillsEx")} label={t("skills")} defaultValue={profile?.skills?.join(f.locale === "en" ? ", " : "، ")} />
             <SelectField name="timezone" label={t("zone")} defaultValue={profile?.timezone ?? "Asia/Tehran"} options={zones.map((value) => ({ value, label: `${f.zone(value)} (${value.split("/")[1]?.replace("_", " ")})` }))} />
             <TextField name="meeting_url" type="url" label={t("room")} hint={t(profile?.automatic_room ? "roomAuto" : "roomHint")} defaultValue={profile?.meeting_url ?? ""} pattern="https://.*" maxLength={500} />
             <TextField name="sheba_payee_id" label={t("sheba")} hint={t("shebaHint")} defaultValue={profile?.sheba_payee_id ?? ""} ltr placeholder="IR" />
