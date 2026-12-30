@@ -34,7 +34,12 @@ LABEL org.opencontainers.image.source="https://github.com/resana-ai/tajrobe" \
       org.opencontainers.image.licenses="LicenseRef-Proprietary"
 ENV NODE_ENV=production ENVIRONMENT=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0 APP=${APP}
 WORKDIR /app
-RUN addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
+# Standalone Next.js uses Node directly. Keep package managers in the build stages only.
+RUN rm -rf /usr/local/lib/node_modules/npm /usr/local/lib/node_modules/corepack \
+        /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+        /usr/local/bin/yarn /usr/local/bin/yarnpkg /opt/yarn* \
+    && node --version \
+    && addgroup -S -g 10001 app && adduser -S -u 10001 -G app app
 COPY --from=build --chown=10001:10001 /repo/apps/${APP}/.next/standalone ./
 COPY --from=build --chown=10001:10001 /repo/apps/${APP}/.next/static ./apps/${APP}/.next/static
 COPY --from=build --chown=10001:10001 /repo/apps/${APP}/public ./apps/${APP}/public
