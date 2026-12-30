@@ -272,7 +272,7 @@ jobs:
   publish:
     name: Release verified build
     needs: [lint-backend, lint-frontend, test-backend, ai-eval, test-frontend, docker-build-and-scan, release-preview]
-    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || github.ref == 'refs/heads/main')
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || (github.ref == 'refs/heads/main' && vars.RESANA_RELEASE_PLEASE == 'true'))
     permissions:
       contents: write
       packages: write
