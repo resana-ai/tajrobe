@@ -1,14 +1,24 @@
-<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Tajrobe" width="80" height="80"></p>
+<p align="center"><img src="apps/web/public/reference/mark.svg" alt="Tajrobe" width="64" height="64"></p>
 
 <h1 align="center">Tajrobe</h1>
 
-<p align="center"><strong>Bring one real question to the right mentor.</strong></p>
+<p align="center"><strong>Bring one career question to the right mentor</strong></p>
+
+Use Tajrobe to find a mentor with relevant experience, choose a time and share what you want to learn. Prepare questions before the session so you can spend your time together on concrete feedback and next steps.
 
 <p align="center">
-<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="10 feature guides" height="28"></a>
-<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/interfaces.svg" alt="88 API operations" height="28"></a>
-<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/agents.svg" alt="6 guided workflows" height="28"></a>
-<a href="docs/guide/en/deployment.md"><img src="docs/guide/badges/kubernetes.svg" alt="3 Kubernetes workloads" height="28"></a>
+<a href="docs/guide/en/features.md"><img src="docs/guide/badges/features.svg" alt="10 Guides" height="28"></a>
+<a href="docs/guide/en/interfaces.md#http-operations"><img src="docs/guide/badges/interfaces.svg" alt="88 API" height="28"></a>
+<a href="docs/guide/en/agents.md#registered-workflows"><img src="docs/guide/badges/agents.svg" alt="6 Workflows" height="28"></a>
+<a href="docs/guide/en/interfaces.md#mcp-tools"><img src="docs/guide/badges/tools.svg" alt="67 MCP tools" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/kubernetes.svg" alt="3 Workloads" height="28"></a>
+</p>
+
+<p align="center">
+<a href="DEVELOPMENT.md"><img src="docs/guide/badges/python.svg" alt="Python" height="28"></a>
+<a href="docs/guide/en/interfaces.md"><img src="docs/guide/badges/fastapi.svg" alt="FastAPI" height="28"></a>
+<a href="docs/architecture/system.json"><img src="docs/guide/badges/postgres.svg" alt="PostgreSQL" height="28"></a>
+<a href="docs/guide/en/index.md"><img src="docs/guide/badges/web.svg" alt="Next.js" height="28"></a>
 </p>
 
 <p align="center">
@@ -24,15 +34,23 @@
 </a>
 </p>
 
-Book a session with a mentor who has done the job, or ask one short question.
+**1** [Find the right mentor](docs/guide/en/features.md#topic-find-mentor) · **2** [Book a session](docs/guide/en/features.md#topic-book-session) · **3** [Get ready for a session](docs/guide/en/features.md#topic-prepare-session)
 
-[View a static illustration](docs/images/journey.png) · [Open the animated workflow](docs/images/journey.gif)
+### Inside Tajrobe
+
+Bring one real question to the right mentor. Book a session with a mentor who has done the job, or ask one short question.
+
+[![Tajrobe home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 ## Start with a real task
 
 ### Prepare a mentoring session with a clear outcome
 
 Find a mentor who has led a transition into your target role. Compare available slots in your time zone, review the session conditions and prepare one example to discuss.
+
+![Tajrobe workspace in English](docs/images/workspace.png)
+
+### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-find-mentor.svg" alt="Find the right mentor" width="624"></p>
 
@@ -42,12 +60,23 @@ Find a mentor who has led a transition into your target role. Compare available 
 | 2 | [Book a session](docs/guide/en/features.md#topic-book-session) | Reopen Sessions and check confirmation. A paid booking requires a confirmed payment. |
 | 3 | [Get ready for a session](docs/guide/en/features.md#topic-prepare-session) | Save your agenda and reopen it before the session starts to check the questions. |
 
-![Tajrobe workspace in English](docs/images/workspace.png)
+**[Compare mentors by experience, language and budget.](docs/guide/en/features.md)**
+
+![Compare mentors by experience, language and budget.](docs/images/workflow.png)
 
 > [!TIP]
 > **The session has a clear question and next step.** Offer one concrete example and one decision for the session. Confirm the mentor’s availability and cancellation window before booking. Keep confidential employer or candidate records out of the shared notes.
 
+**[Prepare a focused agenda for an interview practice session and save the questions for your mentor.](docs/guide/en/features.md)**
+
+![Prepare a focused agenda for an interview practice session and save the questions for your mentor.](docs/images/detail.png)
+
 ## AI agents and human review
+
+<p>
+<a href="docs/guide/en/agents.md"><img src="docs/guide/badges/copilot.svg" alt="AI assistant" height="28"></a>
+<a href="docs/guide/en/agents.md#access-and-effects"><img src="docs/guide/badges/permissions.svg" alt="Permissions" height="28"></a>
+</p>
 
 Open Copilot in the relevant account. Try this request against a record you can inspect.
 
@@ -117,6 +146,10 @@ Use the [interface inventory](docs/guide/en/interfaces.md) to identify the opera
 
 ## Install with Docker
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-docker"><img src="docs/guide/badges/docker.svg" alt="Docker Compose" height="28"></a>
+</p>
+
 Run these commands in a checkout of this repository with Docker, Compose v2 and Make available. Run Core first and prepare the environment template. Register the callback, check the issuer, and assign different private values to the web session and calendar-feed settings. Use a private mentor and learner account for the first session.
 
 ```bash
@@ -135,6 +168,10 @@ docker compose logs --tail=60 web api worker
 [Deployment guide](docs/guide/en/deployment.md) · [First workflow](docs/guide/en/features.md) · [Developer setup](DEVELOPMENT.md)
 
 ## Kubernetes and Helm
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-kubernetes"><img src="docs/guide/badges/helm.svg" alt="Helm" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/kubernetes.svg" alt="Tajrobe Helm chart and 3 workloads" width="624"></p>
 
@@ -169,6 +206,10 @@ Verify slot availability on both sides of a booking. Compare the confirmed sessi
 
 ## Ansible release checks
 
+<p>
+<a href="docs/guide/en/deployment.md#deploy-ansible"><img src="docs/guide/badges/ansible.svg" alt="Ansible" height="28"></a>
+</p>
+
 Use [the release playbook](deploy/ansible/release.yml) from the product checkout. The initial check leaves the cluster unchanged. Prepare an absolute, private values file for your target environment.
 
 ```bash
@@ -183,6 +224,13 @@ ansible-playbook -i localhost, deploy/ansible/release.yml --check
 [Review values, rollout and recovery](docs/guide/en/deployment.md) before enabling an install. Choose a single owner for a release. Check the existing state before switching tools.
 
 ## OpenTofu, Terraform and GitOps
+
+<p>
+<a href="docs/guide/en/deployment.md#deploy-infrastructure"><img src="docs/guide/badges/tofu.svg" alt="OpenTofu" height="28"></a>
+<a href="deploy/cloud/preview/main.tf"><img src="docs/guide/badges/terraform.svg" alt="Terraform" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-vagrant"><img src="docs/guide/badges/vagrant.svg" alt="Vagrant" height="28"></a>
+<a href="docs/guide/en/deployment.md#deploy-flux"><img src="docs/guide/badges/flux.svg" alt="Flux GitOps" height="28"></a>
+</p>
 
 <p align="center"><img src="docs/guide/figures/infrastructure.svg" alt="OpenTofu, Helm and Terraform" width="624"></p>
 
@@ -204,13 +252,16 @@ The sample chart renders **22 Kubernetes objects** without test hooks. Open the 
 
 ### Verify a release from GitHub and GHCR
 
+<p>
+<a href="docs/releases.md"><img src="docs/guide/badges/ghcr.svg" alt="GHCR" height="28"></a>
+<a href=".github/workflows/release.yml"><img src="docs/guide/badges/signatures.svg" alt="Signatures" height="28"></a>
+</p>
+
 Before rolling out Tajrobe, match the signed container images to the Helm chart and Git commit. The [release guide](docs/releases.md) lists the image paths, checksums and verification commands.
 
 [Follow the release, VM and GitOps instructions](docs/guide/en/deployment.md) · [Explore the interactive guide](docs/explore.html#infrastructure)
 
 ## Explore the guides
-
-[![Tajrobe home in dark mode](docs/images/resana-dark.png)](docs/guide/en/index.md)
 
 [![Tajrobe interactive manual in dark mode](docs/images/manual-dark.png)](docs/explore.html)
 
