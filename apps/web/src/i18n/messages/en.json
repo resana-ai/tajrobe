@@ -56,6 +56,9 @@
     "home": "Back to the start",
     "invalid": "Check the marked fields",
     "invalidField": "This does not look right",
+    "invalidBuffer": "Enter a whole number from 0 to 60 for the break in minutes.",
+    "invalidLimit": "Enter a whole number from 1 to 12 for the daily limit.",
+    "invalidPrice": "Enter a whole number from 0 to 2,147,483,647 without the word “toman”. Enter 0 for a free session.",
     "codes": {
       "receipt_unavailable": "We couldn’t verify this receipt. Check again before making any payment.",
       "no_checkout": "There is no payment to check for this session.",
@@ -541,6 +544,8 @@
     "buffer": "Break between sessions (minutes)",
     "max": "Most sessions a day",
     "off": "Days off",
+    "openings": "One-off hours",
+    "openingsBody": "These hours replace your regular schedule on the dates shown. Remove an entry to use regular hours again or to add that date as a day off, then save.",
     "offBody": "On these dates nothing can be booked.",
     "calendarMissing": "The Iranian holiday list for {years} hasn’t been verified. Add any dates you cannot meet under Days off.",
     "checkDate": "Some dates may fall on public holidays. Check the official calendar before you book.",

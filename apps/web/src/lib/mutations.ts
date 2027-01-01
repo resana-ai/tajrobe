@@ -182,7 +182,20 @@ export async function declineQuestion(form: FormData): Promise<ActionResult> {
 
 const group = (form: FormData, rest: string) => `/v1/office-hours/${pathId(form, "id")}${rest}`;
 
+/** A free session needs an explicit zero. Both price columns store whole tomans as PostgreSQL integers. */
+async function mentorPrice(form: FormData, field: "price_toman" | "price_per_seat_toman"): Promise<number | ActionResult> {
+  const raw = text(form, "price")?.replace(/[۰-۹٠-٩]/gu, latin);
+  if (raw && /^(?:\d+|\d{1,3}([,٬ \u00a0\u202f])\d{3}(?:\1\d{3})*)$/u.test(raw)) {
+    const amount = Number(latin(raw));
+    if (amount <= 2_147_483_647) return amount;
+  }
+  const t = await getTranslations("errors");
+  return { ok: false, error: { status: 422, title: t("invalid"), fields: { [field]: t("invalidPrice") } } };
+}
+
 export async function planGroup(form: FormData): Promise<ActionResult> {
+  const price = await mentorPrice(form, "price_per_seat_toman");
+  if (typeof price !== "number") return price;
   const date = text(form, "date");
   const result = await send<{ id: string }>("POST", "/v1/office-hours", {
     topic: text(form, "topic") ?? "",
@@ -190,7 +203,7 @@ export async function planGroup(form: FormData): Promise<ActionResult> {
     start_time_utc: tehran(date, text(form, "start")),
     end_time_utc: tehran(date, text(form, "end")),
     capacity: int(form, "capacity"),
-    price_per_seat_toman: int(form, "price") ?? 0,
+    price_per_seat_toman: price,
     meeting_url: text(form, "meeting_url"),
   });
   if (result.ok && result.data) await go(`/office-hours/${result.data.id}`);
@@ -245,11 +258,12 @@ export async function confirmWorkCode(form: FormData): Promise<ActionResult> {
 export async function setAway(form: FormData): Promise<ActionResult> {
   const until = text(form, "until");
   const away = flag(form, "away");
-  return send("PUT", "/v1/mentors/me", { vacation_mode: away, vacation_return_date: away ? tehran(until, "00:00") : null });
+  return send("PUT", "/v1/mentors/me", { vacation_mode: away, vacation_return_date: away && until ? tehran(until, "00:00") : null });
 }
 export async function saveOffering(form: FormData): Promise<ActionResult> {
   const id = text(form, "id");
-  const price = int(form, "price") ?? 0;
+  const price = await mentorPrice(form, "price_toman");
+  if (typeof price !== "number") return price;
   const body = {
     title: text(form, "title") ?? "",
     description: text(form, "description") ?? "",
@@ -268,21 +282,54 @@ export async function removeOffering(form: FormData): Promise<ActionResult> {
 export async function saveHours(form: FormData): Promise<ActionResult> {
   const starts = form.getAll("rule_start").map(String);
   const ends = form.getAll("rule_end").map(String);
-  // one break and limit for the week, or one for each stretch of hours
-  const own = (name: string, i: number) => {
-    const value = Number(latin(String(form.getAll(name)[i] ?? form.get(name) ?? "")));
-    return Number.isFinite(value) ? Math.trunc(value) : undefined;
+  // A single weekly value or one per range. Unreadable values must not become
+  // omitted fields, which would silently apply the API's default break or limit.
+  const keys = form.getAll("range_key").map(String);
+  const errors = new Map<string, "invalidBuffer" | "invalidLimit">();
+  const limits = {
+    buffer_minutes: form.getAll("buffer_minutes"),
+    daily_max_sessions: form.getAll("daily_max_sessions"),
   };
+  const own = (name: keyof typeof limits, i: number) => {
+    const values = limits[name];
+    const raw = String(values[keys.length || values.length > 1 ? i : 0] ?? "").trim();
+    const value = Number(latin(raw));
+    const buffer = name === "buffer_minutes";
+    const valid = buffer ? value >= 0 && value <= 60 : value >= 1 && value <= 12;
+    if (!valid || !/^[0-9۰-۹٠-٩]+$/u.test(raw)) {
+      errors.set(keys[i] === undefined ? name : `${name}.${keys[i]}`, buffer ? "invalidBuffer" : "invalidLimit");
+    }
+    return value;
+  };
+  const rules = form.getAll("rule_day").map((day, i) => ({
+    day_of_week: Number(day),
+    start_time_local: starts[i],
+    end_time_local: ends[i],
+    buffer_minutes: own("buffer_minutes", i),
+    daily_max_sessions: own("daily_max_sessions", i),
+  }));
+  if (errors.size) {
+    const t = await getTranslations("errors");
+    const fields = Object.fromEntries(Array.from(errors, ([name, message]) => [name, t(message)]));
+    return { ok: false, error: { status: 422, title: t("invalid"), fields } };
+  }
   const reasons = form.getAll("day_off_reason").map((value) => String(value).trim());
+  // PUT replaces all overrides, including dates with their own opening times.
+  const openingStarts = form.getAll("opening_start").map(String);
+  const openingEnds = form.getAll("opening_end").map(String);
+  const openingReasons = form.getAll("opening_reason").map(String);
   return send("PUT", "/v1/mentors/me/availability", {
-    rules: form.getAll("rule_day").map((day, i) => ({
-      day_of_week: Number(day),
-      start_time_local: starts[i],
-      end_time_local: ends[i],
-      buffer_minutes: own("buffer_minutes", i),
-      daily_max_sessions: own("daily_max_sessions", i),
-    })),
-    exceptions: list(form, "day_off").map((exception_date, i) => ({ exception_date, is_available: false, reason: reasons[i] || null })),
+    rules,
+    exceptions: [
+      ...list(form, "day_off").map((exception_date, i) => ({ exception_date, is_available: false, reason: reasons[i] || null })),
+      ...list(form, "opening_date").map((exception_date, i) => ({
+        exception_date,
+        is_available: true,
+        start_time_local: openingStarts[i] || null,
+        end_time_local: openingEnds[i] || null,
+        reason: openingReasons[i] || null,
+      })),
+    ],
   });
 }
 

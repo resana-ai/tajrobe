@@ -38,6 +38,7 @@ export default async function HoursPage({ params }: PageProps) {
             buffer={first?.buffer_minutes ?? 15}
             max={first?.daily_max_sessions ?? 4}
             daysOff={hours.exceptions.filter((e) => !e.is_available).map((e) => ({ date: e.exception_date, reason: e.reason ?? "" }))}
+            openings={hours.exceptions.filter((e) => e.is_available)}
           />
         </Card>
         <Section title={t("feed")} description={hours.calendar_feed_url ? t("feedBody") : t("noFeed")}>

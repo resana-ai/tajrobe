@@ -184,9 +184,49 @@ describe("an id from the page", () => {
 describe("a wrong field", () => {
   it("is marked where the person typed it", async () => {
     problem(422, "validation_error", [{ name: "body.rules.0.start_time_local" }, { name: "body.title" }]);
-    expect(await run("saveOffering", { title: "x" })).toMatchObject({
+    expect(await run("saveOffering", { title: "x", price: "0" })).toMatchObject({
       error: { title: "موردهای مشخص‌شده را بررسی کنید", fields: { start_time_local: "این مورد درست نیست", title: "این مورد درست نیست" } },
     });
+  });
+});
+
+describe("prices set by a mentor", () => {
+  const offering = { offering_type: "session_1on1", title: "Mock interview", duration_minutes: "45", language: "en" };
+  const group = { topic: "Practice interviews", date: "2027-01-10", start: "18:00", end: "19:00", capacity: "6" };
+
+  it.each([
+    undefined, "", "   ", "۲۵۰٬۰۰۰ تومان", "1e5", "0x00", "0.75", "-0.1", "۰٫۵", "۲۵٬۰۰", ",", "1,,000",
+    "1,234٬567", "0</input>", "2147483648", "9007199254740993",
+  ])("keeps an invalid price (%s) on the form without writing or announcing success", async (price) => {
+    answer(204);
+    const input: Fields = price === undefined ? {} : { price };
+    for (const locale of ["fa", "en"] as const) {
+      next.locale = locale;
+      const message = expect.stringContaining(locale === "fa" ? "تومان" : "toman");
+      for (const fields of [offering, { ...offering, id: ID }]) {
+        expect(await run("saveOffering", { ...fields, ...input })).toMatchObject({
+          ok: false, error: { status: 422, fields: { price_toman: message } },
+        });
+      }
+      expect(await run("planGroup", { ...group, ...input })).toMatchObject({
+        ok: false, error: { status: 422, fields: { price_per_seat_toman: message } },
+      });
+    }
+    expect(fetch).not.toHaveBeenCalled();
+    expect(next.refresh).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["0", 0], ["۰", 0], ["٠", 0], ["٢٥٠ ٠٠٠", 250_000], [" ۲٬۵۰۰٬۰۰۰ ", 2_500_000], ["2,147,483,647", 2_147_483_647],
+  ] as const)("sets the exact amount for %s and only treats zero as free", async (price, amount) => {
+    answer(201, { id: ID });
+    const body = { price_toman: amount, is_free: amount === 0 };
+    expect(await run("saveOffering", { ...offering, price })).toMatchObject({ ok: true });
+    expect(request).toMatchObject({ method: "POST", path: "/v1/offerings", body });
+    expect(await run("saveOffering", { ...offering, id: ID, price })).toMatchObject({ ok: true });
+    expect(request).toMatchObject({ method: "PUT", path: `/v1/offerings/${ID}`, body });
+    await expect(run("planGroup", { ...group, price })).rejects.toThrow(`/office-hours/${ID}`);
+    expect(request).toMatchObject({ method: "POST", path: "/v1/office-hours", body: { price_per_seat_toman: amount } });
   });
 });
 
@@ -221,7 +261,7 @@ describe("paying", () => {
 it("opens what was made", async () => {
   answer(201, { id: ID, hold_id: OTHER });
   await expect(run("holdTime", { offering_id: ID, start: START })).rejects.toThrow(`/booking/${OTHER}`);
-  await expect(run("planGroup", { topic: "گفت‌وگو" })).rejects.toThrow(`/office-hours/${ID}`);
+  await expect(run("planGroup", { topic: "گفت‌وگو", price: "0" })).rejects.toThrow(`/office-hours/${ID}`);
 });
 
 it("signs in again when the session is over", async () => {
@@ -241,7 +281,7 @@ it("takes back with the same button", async () => {
 
 it("changes an offering that is there, and makes a profile that is not", async () => {
   answer(200, {});
-  await run("saveOffering", { id: ID, title: "گفت‌وگو", price: "" });
+  await run("saveOffering", { id: ID, title: "گفت‌وگو", price: "۰" });
   expect(request).toMatchObject({ method: "PUT", path: `/v1/offerings/${ID}`, body: { price_toman: 0, is_free: true } });
   await run("saveProfile", { display_name: "آرش کیانی" });
   expect(request).toMatchObject({ method: "POST", path: "/v1/mentors/me" });
