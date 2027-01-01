@@ -150,8 +150,13 @@ class AvailabilityEngine:
         except_booking: uuid.UUID | None = None,
     ) -> list[TimeSlot]:
         """Open times from the mentor's own weekly hours. A mentor who set no hours has none."""
-        if mentor.vacation_mode and mentor.vacation_return_date is None:
-            return []
+        back_on = None
+        if mentor.vacation_mode:
+            if mentor.vacation_return_date is None:
+                return []
+            # The date picker sends Tehran midnight. In UTC this is still the previous day.
+            tehran = get_timezone_info("Asia/Tehran")
+            back_on = mentor.vacation_return_date.astimezone(tehran).date()
         now = datetime.datetime.now(datetime.UTC)
         rules, exceptions = await self.get_mentor_rules_and_exceptions(mentor.id)
         by_date = {e.exception_date: e for e in exceptions}
@@ -168,11 +173,7 @@ class AvailabilityEngine:
 
         for offset in range(1, days_ahead + 1):
             day = today + datetime.timedelta(days=offset)
-            if (
-                mentor.vacation_mode
-                and mentor.vacation_return_date
-                and day < mentor.vacation_return_date.date()
-            ):
+            if back_on is not None and day < back_on:
                 continue
             # (from, to, minutes between sessions, sessions a day)
             windows: list[tuple[str, str, int, int]]

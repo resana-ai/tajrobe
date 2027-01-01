@@ -149,9 +149,9 @@ class MentorOnboardingService:
             mentor.work_email_hash = mentor.work_email_domain = None
         if data.vacation_mode is not None:
             mentor.vacation_mode = data.vacation_mode
-            if not data.vacation_mode:
-                mentor.vacation_return_date = None
-        if data.vacation_return_date is not None:
+        if data.vacation_mode is False:
+            mentor.vacation_return_date = None
+        elif "vacation_return_date" in given:
             mentor.vacation_return_date = data.vacation_return_date
         if "sheba_payee_id" in given:
             mentor.sheba_payee_id = data.sheba_payee_id
