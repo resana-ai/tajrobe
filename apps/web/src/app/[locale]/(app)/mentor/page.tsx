@@ -1,6 +1,7 @@
 import { Alert } from "@resana/ui/alert";
 import { Button } from "@resana/ui/button";
 import { Card } from "@resana/ui/card";
+import { todayIsoInTehran } from "@resana/ui/jalali";
 import { PageHeader } from "@resana/ui/page-header";
 import { SwitchField } from "@resana/ui/switch";
 import { CalendarOff } from "lucide-react";
@@ -91,7 +92,13 @@ export default async function ProfilePage({ params }: PageProps) {
             <Section icon={<CalendarOff aria-hidden />} title={t("away")} description={t("awayBody")}>
               <ActionForm action={setAway} success={common("saved")} className="grid gap-4">
                 <SwitchField key={String(profile.vacation_mode)} name="away" label={t("awaySwitch")} defaultChecked={profile.vacation_mode} />
-                <DateField key={profile.vacation_return_date ?? "no-return"} name="until" field="vacation_return_date" label={t("awayUntil")} defaultValue={profile.vacation_return_date?.slice(0, 10) ?? null} />
+                <DateField
+                  key={profile.vacation_return_date ?? "no-return"}
+                  name="until"
+                  field="vacation_return_date"
+                  label={t("awayUntil")}
+                  defaultValue={profile.vacation_return_date ? todayIsoInTehran(new Date(profile.vacation_return_date)) : null}
+                />
                 <SubmitButton variant="outline" className="justify-self-start">
                   {common("save")}
                 </SubmitButton>
