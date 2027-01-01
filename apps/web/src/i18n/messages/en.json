@@ -394,6 +394,8 @@
     "stop": "Stop",
     "remove": "Remove recording",
     "recordFailed": "The microphone is not available. You can type instead.",
+    "finishRecording": "Finish recording before you continue.",
+    "recordUploadFailed": "Your recording is still on this page. Try uploading it again or remove it before continuing.",
     "recorded": "Recording attached",
     "ask": "Ask for free",
     "askPay": "Continue to payment",
@@ -617,6 +619,7 @@
     "about": "About {name}"
   },
   "upload": {
+    "wait": "Wait for the upload to finish before you continue.",
     "failed": "The file could not be sent. Try again.",
     "tooLarge": "This file is too large.",
     "wrongType": "Choose a PDF, Word file or picture.",

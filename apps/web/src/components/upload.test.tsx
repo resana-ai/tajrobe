@@ -1,6 +1,8 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { Activity, useState } from "react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { renderUI, translator } from "@/test/intl";
+import { MESSAGES, renderUI, translator } from "@/test/intl";
+import { ActionForm } from "./action-form";
 import { FilesField, RecordField } from "./upload";
 
 const said = vi.hoisted(() => vi.fn());
@@ -47,6 +49,33 @@ it("says when a file is too large or was not stored, and keeps the others", asyn
   await pick(pdf("lost.pdf"));
   await waitFor(() => expect(said).toHaveBeenLastCalledWith({ title: t("failed"), tone: "danger" }));
   expect(kept("file_ids")).toEqual(["file_1"]);
+});
+
+it("waits for a booking file, rejects a malformed receipt and allows a fresh selection", async () => {
+  let finish!: (response: Response) => void;
+  const upload = vi.fn()
+    .mockImplementationOnce(() => new Promise<Response>((resolve) => { finish = resolve; }))
+    .mockResolvedValueOnce(Response.json({ file_id: "file_2", file_name: "plan.pdf" }));
+  vi.stubGlobal("fetch", upload);
+  const book = vi.fn(async (_data: FormData) => ({ ok: true as const }));
+  renderUI(
+    <ActionForm action={book}>
+      <FilesField name="file_ids" />
+      <button type="submit">Book</button>
+    </ActionForm>,
+  );
+  await pick(pdf("plan.pdf"));
+  await click("Book");
+  expect(book).not.toHaveBeenCalled();
+  expect(said).toHaveBeenCalledWith({ title: t("wait"), tone: "warning" });
+  await act(async () => finish(new Response("incomplete")));
+  expect(kept("file_ids")).toEqual([]);
+  expect(said).toHaveBeenLastCalledWith({ title: t("failed"), tone: "danger" });
+  expect(screen.getByRole("button", { name: t("add") })).toBeEnabled();
+  await pick(pdf("plan.pdf"));
+  expect(book).not.toHaveBeenCalled();
+  await click("Book");
+  expect(book.mock.calls[0]?.[0].getAll("file_ids")).toEqual(["file_2"]);
 });
 
 function microphone(allowed: boolean) {
@@ -98,6 +127,116 @@ it("says so when the microphone is not allowed or the recording was not stored",
   renderUI(<RecordField name="question_audio" />);
   await click(q("record"));
   await click(q("stop"));
-  await waitFor(() => expect(said).toHaveBeenCalledWith({ title: q("recordFailed"), tone: "danger" }));
+  await waitFor(() => expect(said).toHaveBeenCalledWith({ title: q("recordUploadFailed"), tone: "danger" }));
   expect(kept("question_audio")).toEqual([]);
+});
+
+it.each(["en", "fa"] as const)("keeps a failed recording for explicit retry and attaches it only on confirmation (%s)", async (locale) => {
+  const { questions, errors } = MESSAGES[locale];
+  const track = microphone(true);
+  const uploads = vi.fn()
+    .mockResolvedValueOnce(Response.json({ file_name: "recording.webm" }))
+    .mockResolvedValueOnce(Response.json({ file_id: "voice_2", file_name: "recording.webm" }));
+  vi.stubGlobal("fetch", uploads);
+  const ask = vi.fn(async (_data: FormData) => ({ ok: true as const }));
+  renderUI(
+    <ActionForm action={ask}>
+      <RecordField name="audio" />
+      <button type="submit">Submit</button>
+    </ActionForm>,
+    locale,
+  );
+  await click(questions.record);
+  await click("Submit");
+  expect(ask).not.toHaveBeenCalled();
+  await click(questions.stop);
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(screen.getByRole("alert")).toHaveTextContent(questions.recordUploadFailed);
+  expect(screen.getByLabelText(questions.voice)).toHaveAttribute("src", "blob:recording");
+  expect(kept("audio")).toEqual([]);
+  await click("Submit");
+  expect(ask).not.toHaveBeenCalled();
+  expect(uploads).toHaveBeenCalledOnce();
+  await click(errors.retry);
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(kept("audio")).toEqual(["voice_2"]);
+  expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledOnce();
+  const files = uploads.mock.calls.map(([, options]) => (options.body as FormData).get("file"));
+  expect(files).toHaveLength(2);
+  expect(files[0]).toBeInstanceOf(File);
+  expect(files[1]).toBe(files[0]);
+  expect(ask).not.toHaveBeenCalled();
+  await click("Submit");
+  expect(ask.mock.calls[0]?.[0].get("audio")).toBe("voice_2");
+});
+
+it("ignores an upload that finishes after the recording was removed", async () => {
+  microphone(true);
+  let finish!: (response: Response) => void;
+  vi.stubGlobal("fetch", vi.fn(() => new Promise<Response>((resolve) => { finish = resolve; })));
+  renderUI(<RecordField name="audio" />);
+  await click(q("record"));
+  await click(q("stop"));
+  await click(q("remove"));
+  await act(async () => finish(Response.json({ file_id: "late", file_name: "recording.webm" })));
+  expect(URL.revokeObjectURL).toHaveBeenCalledWith("blob:recording");
+  expect(kept("audio")).toEqual([]);
+  expect(screen.getByRole("button", { name: q("record") })).toBeEnabled();
+});
+
+it("releases the stream if the recorder cannot start", async () => {
+  const track = microphone(true);
+  vi.stubGlobal("MediaRecorder", class { constructor() { throw new Error("Unavailable"); } });
+  renderUI(<RecordField name="audio" />);
+  await click(q("record"));
+  expect(track.stop).toHaveBeenCalledOnce();
+  expect(fetch).not.toHaveBeenCalled();
+  expect(screen.getByRole("button", { name: q("record") })).toBeEnabled();
+});
+
+function RecordingPage() {
+  const [open, setOpen] = useState(true);
+  return (
+    <>
+      <button type="button" onClick={() => setOpen(!open)}>{open ? "Leave" : "Return"}</button>
+      <Activity mode={open ? "visible" : "hidden"}>
+        <RecordField name="audio" />
+      </Activity>
+    </>
+  );
+}
+
+it("allows a fresh recording after leaving a cached page with the microphone on", async () => {
+  const track = microphone(true);
+  renderUI(<RecordingPage />);
+  await click(q("record"));
+  await click("Leave");
+  expect(track.stop).toHaveBeenCalledOnce();
+  await click("Return");
+  expect(fetch).not.toHaveBeenCalled();
+  await click(q("record"));
+  await click(q("stop"));
+  expect(kept("audio")).toEqual(["file_1"]);
+});
+
+it("keeps a stopped clip for retry after navigating away during an upload", async () => {
+  microphone(true);
+  let finish!: (response: Response) => void;
+  const uploads = vi.fn()
+    .mockImplementationOnce(() => new Promise<Response>((resolve) => { finish = resolve; }))
+    .mockResolvedValueOnce(Response.json({ file_id: "retry", file_name: "recording.webm" }));
+  vi.stubGlobal("fetch", uploads);
+  renderUI(<RecordingPage />);
+  await click(q("record"));
+  await click(q("stop"));
+  await click("Leave");
+  expect(uploads.mock.calls[0]?.[1].signal.aborted).toBe(true);
+  await click("Return");
+  await act(async () => finish(Response.json({ file_id: "late", file_name: "recording.webm" })));
+  expect(kept("audio")).toEqual([]);
+  expect(screen.getByRole("alert")).toHaveTextContent(q("recordUploadFailed"));
+  expect(uploads).toHaveBeenCalledOnce();
+  await click(MESSAGES.fa.errors.retry);
+  expect(kept("audio")).toEqual(["retry"]);
+  expect(navigator.mediaDevices.getUserMedia).toHaveBeenCalledOnce();
 });
