@@ -22,7 +22,7 @@ Use Tajrobe to find a mentor with relevant experience, choose a time and share w
 </p>
 
 <p align="center">
-<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual</a>
+<a href="docs/guide/en/index.md">Start here</a> · <a href="docs/guide/en/features.md">Features</a> · <a href="docs/guide/en/agents.md">AI agents</a> · <a href="docs/guide/en/deployment.md#deploy-kubernetes">Kubernetes</a> · <a href="docs/guide/en/deployment.md#deploy-infrastructure">OpenTofu &amp; Terraform</a> · <a href="docs/guide/en/interfaces.md">API and MCP</a> · <a href="docs/explore.html">Interactive manual (open from checkout)</a>
 </p>
 
 <p align="center">
@@ -48,8 +48,6 @@ Bring one real question to the right mentor. Book a session with a mentor who ha
 
 Find a mentor who has led a transition into your target role. Compare available slots in your time zone, review the session conditions and prepare one example to discuss.
 
-![Tajrobe workspace in English](docs/images/workspace.png)
-
 ### Follow the workflow
 
 <p align="center"><img src="docs/guide/figures/guide-find-mentor.svg" alt="Find the right mentor" width="624"></p>
@@ -60,22 +58,26 @@ Find a mentor who has led a transition into your target role. Compare available 
 | 2 | [Book a session](docs/guide/en/features.md#topic-book-session) | Reopen Sessions and check confirmation. A paid booking requires a confirmed payment. |
 | 3 | [Get ready for a session](docs/guide/en/features.md#topic-prepare-session) | Save your agenda and reopen it before the session starts to check the questions. |
 
-**[Compare mentors by experience, language and budget.](docs/guide/en/features.md)**
+**[Filter mentors by experience, language and price.](docs/guide/en/features.md#topic-find-mentor)**
 
-![Compare mentors by experience, language and budget.](docs/images/workflow.png)
+![Filter mentors by experience, language and price.](docs/images/workflow.png)
 
 > [!TIP]
 > **The session has a clear question and next step.** Offer one concrete example and one decision for the session. Confirm the mentor’s availability and cancellation window before booking. Keep confidential employer or candidate records out of the shared notes.
 
-**[Prepare a focused agenda for an interview practice session and save the questions for your mentor.](docs/guide/en/features.md)**
+**[Save questions for your mentor about explaining a Python project in an interview.](docs/guide/en/features.md#topic-prepare-session)**
 
-![Prepare a focused agenda for an interview practice session and save the questions for your mentor.](docs/images/detail.png)
+![Save questions for your mentor about explaining a Python project in an interview.](docs/images/detail.png)
 
 ### Show people what an hour with you can cover
 
 Choose the days and hours that fit your week. Give each session a clear outcome, then tell the person booking it what to prepare. A portfolio review can start with one question about a specific project.
 
-**[Plan weekly mentoring hours across four working days.](docs/guide/en/features.md)**
+**[Draft a mentor profile describing your experience and the skills you can teach.](docs/guide/en/features.md#topic-become-mentor)**
+
+![Draft a mentor profile describing your experience and the skills you can teach.](docs/images/workspace.png)
+
+**[Plan weekly mentoring hours across four working days.](docs/guide/en/features.md#topic-mentor-hours-earnings)**
 
 ![Plan weekly mentoring hours across four working days.](docs/images/page.png)
 
@@ -120,7 +122,7 @@ sequenceDiagram
 > [!CAUTION]
 > A portfolio example can reveal a client’s private information. Remove identities and confidential project details before sharing material with a mentor.
 
-**[Draft a 60-minute portfolio review and its preparation questions.](docs/guide/en/features.md)**
+**[Draft a 60-minute portfolio review and its preparation questions.](docs/guide/en/features.md#topic-become-mentor)**
 
 ![Draft a 60-minute portfolio review and its preparation questions.](docs/images/context.png)
 

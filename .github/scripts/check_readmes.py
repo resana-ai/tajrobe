@@ -107,9 +107,9 @@ def check_front_page(root: Path) -> list[str]:
         issues.append("Check the 20 distinct linked inventory and technology badges")
     frames = (
         "resana-dark",
-        "workspace",
         "workflow",
         "detail",
+        "workspace",
         "page",
         "assistant-guide",
         "context",
